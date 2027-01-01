@@ -71,7 +71,7 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
   }
 
   Future<void> _speak() => _audio.speak(
-    _nepali ? _item.spokenNepali : _item.spokenEnglish,
+    _nepali ? _item.lessonNepali : _item.lessonEnglish,
     _nepali ? AppLanguage.nepali : AppLanguage.english,
   );
 

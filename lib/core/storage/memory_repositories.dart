@@ -1,3 +1,4 @@
+import '../../features/garden/domain/garden.dart';
 import '../../features/profile/domain/child_profile.dart';
 import '../../features/progress/domain/learning_progress.dart';
 import '../../features/settings/domain/app_settings.dart';
@@ -34,4 +35,15 @@ class MemoryProgressRepository implements ProgressRepository {
 
   @override
   Future<void> save(LearningProgress progress) async => value = progress;
+}
+
+class MemoryGardenRepository implements GardenRepository {
+  MemoryGardenRepository([this.value = const Garden()]);
+  Garden value;
+
+  @override
+  Garden load() => value;
+
+  @override
+  Future<void> save(Garden garden) async => value = garden;
 }

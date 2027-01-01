@@ -45,6 +45,7 @@ class AudioService {
   final AppSettings Function() _settings;
   bool _inBackground = false;
   bool _resting = false;
+  bool _makingMusic = false;
 
   /// Runs while a chime is sounding. [_next] is what waits for it.
   Timer? _chime;
@@ -74,6 +75,12 @@ class AudioService {
   set resting(bool value) {
     _resting = value;
     if (value) stop();
+    _updateMusic();
+  }
+
+  /// Silences the background music while the child plays a tune.
+  set makingMusic(bool value) {
+    _makingMusic = value;
     _updateMusic();
   }
 
@@ -144,6 +151,9 @@ class AudioService {
     _quietAfter(SoundEffect.welcome.length);
   }
 
+  /// One bar of the xylophone, from 0.
+  void note(int bar) => _play(SoundEffect.notes[bar]);
+
   /// The child's friend jumps.
   void boing() => _play(SoundEffect.boing);
 
@@ -210,7 +220,7 @@ class AudioService {
 
   void _updateMusic() {
     final settings = _settings();
-    final volume = _mayPlay && settings.musicOn && !_talking
+    final volume = _mayPlay && settings.musicOn && !_talking && !_makingMusic
         ? settings.musicVolume * _musicGain
         : null;
     if (volume == _musicVolume) return;

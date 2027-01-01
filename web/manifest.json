@@ -1,11 +1,11 @@
 {
-    "name": "sano_sathi",
-    "short_name": "sano_sathi",
+    "name": "Sano Sathi",
+    "short_name": "Sano Sathi",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#2AA0FC",
+    "theme_color": "#2AA0FC",
+    "description": "Learning and playing in Nepali and English for young children.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

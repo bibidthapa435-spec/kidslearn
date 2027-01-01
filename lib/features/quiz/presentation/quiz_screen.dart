@@ -16,10 +16,15 @@ import '../../learning/presentation/item_visual_view.dart';
 import '../../progress/presentation/progress_notifier.dart';
 import '../../settings/domain/app_settings.dart';
 import '../../settings/presentation/settings_notifier.dart';
+import '../../tracing/presentation/glyph.dart';
 import '../domain/quiz.dart';
+import 'balloon.dart';
 
 /// Seeded in tests so that rounds are predictable.
 final randomProvider = Provider<Random>((ref) => Random());
+
+/// How long a child may think before the answer is pointed out.
+const hintAfter = Duration(seconds: 9);
 
 /// Says a word and asks the child to touch its picture.
 class QuizScreen extends ConsumerStatefulWidget {
@@ -31,6 +36,7 @@ class QuizScreen extends ConsumerStatefulWidget {
     required this.pools,
     required this.choices,
     required this.language,
+    this.balloons = false,
   });
 
   final String progressId;
@@ -41,6 +47,9 @@ class QuizScreen extends ConsumerStatefulWidget {
 
   /// The language the words are spoken and written in.
   final AppLanguage language;
+
+  /// Shows the choices on balloons to burst.
+  final bool balloons;
 
   @override
   ConsumerState<QuizScreen> createState() => _QuizScreenState();
@@ -55,6 +64,8 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   bool _finished = false;
   final _wrong = <String>{};
   Timer? _advance;
+  Timer? _idle;
+  bool _hint = false;
 
   QuizRound get _round => _rounds[_index];
   bool get _nepali => widget.language == AppLanguage.nepali;
@@ -69,6 +80,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   @override
   void dispose() {
     _advance?.cancel();
+    _idle?.cancel();
     _audio.stop();
     super.dispose();
   }
@@ -86,7 +98,16 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     if (_rounds.isNotEmpty) _ask();
   }
 
-  void _ask() => _audio.speak(
+  void _ask() {
+    _say();
+    _idle?.cancel();
+    _idle = Timer(hintAfter, () {
+      setState(() => _hint = true);
+      _say();
+    });
+  }
+
+  void _say() => _audio.speak(
     _nepali ? _round.answer.spokenNepali : _round.answer.spokenEnglish,
     widget.language,
   );
@@ -99,12 +120,20 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   void _choose(LearningItem item) {
     if (_answered) return;
     if (item != _round.answer) {
-      setState(() => _wrong.add(item.id));
+      setState(() {
+        _wrong.add(item.id);
+        if (_wrong.length >= 2) _hint = true;
+      });
       _audio.wrong();
       _ask();
       return;
     }
-    setState(() => _answered = true);
+    _idle?.cancel();
+    setState(() {
+      _answered = true;
+      _hint = false;
+    });
+    if (widget.balloons) _audio.tap();
     _audio.correct();
     // Saved before the pause, so leaving early cannot lose the star.
     if (_index == _rounds.length - 1) {
@@ -243,22 +272,49 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   Widget _choice(LearningItem item) {
     final visual = item.visual;
     final right = _answered && item == _round.answer;
-    return Wiggle(
-      active: _wrong.contains(item.id),
-      child: Semantics(
-        label: _nepali ? item.nepali : item.english,
-        child: TapCard(
-          key: ValueKey(item.id),
-          color: right ? const Color(0xFFCDEFC2) : Colors.white,
-          onTap: () => _choose(item),
-          child: Opacity(
-            opacity: _wrong.contains(item.id) ? 0.35 : 1,
-            child: SizedBox.expand(
-              child: ItemVisualView(
-                // A letter question is answered by its picture, not the letter.
-                visual: visual is LetterVisual ? visual.example! : visual,
-                color: widget.color,
-                language: widget.language,
+    final name = _nepali ? item.nepali : item.english;
+    if (widget.balloons) {
+      return Beckon(
+        active: _hint && item == _round.answer,
+        child: Wiggle(
+          active: _wrong.contains(item.id),
+          child: Semantics(
+            label: name,
+            button: true,
+            child: Opacity(
+              opacity: _wrong.contains(item.id) ? 0.35 : 1,
+              child: Balloon(
+                // A new round brings new balloons, even for the same letter.
+                key: ValueKey('$_index ${item.id}'),
+                label: glyphOf(item, widget.language),
+                index: _round.choices.indexOf(item) + _index,
+                popped: right,
+                onTap: () => _choose(item),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return Beckon(
+      active: _hint && item == _round.answer,
+      child: Wiggle(
+        active: _wrong.contains(item.id),
+        child: Semantics(
+          label: name,
+          child: TapCard(
+            key: ValueKey(item.id),
+            color: right ? const Color(0xFFCDEFC2) : Colors.white,
+            onTap: () => _choose(item),
+            child: Opacity(
+              opacity: _wrong.contains(item.id) ? 0.35 : 1,
+              child: SizedBox.expand(
+                child: ItemVisualView(
+                  // A letter question is answered by its picture, not the letter.
+                  visual: visual is LetterVisual ? visual.example! : visual,
+                  color: widget.color,
+                  language: widget.language,
+                ),
               ),
             ),
           ),

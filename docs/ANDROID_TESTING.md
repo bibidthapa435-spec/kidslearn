@@ -1,6 +1,12 @@
 # Testing on an Android phone
 
-Status: **not yet done on a real phone or emulator.** Tick the boxes as you go.
+Status: **not yet done on a real phone.** Tick the boxes as you go.
+
+On 2 January 2027 the release build was opened on an Android 17 emulator. Seen
+working: setup, Home, one balloon round, a whole xylophone tune with its star and
+toy, moving a toy and finding it again after a restart, the Nepali letter chart,
+and the app icon. The Nepali voice was in use, but nobody has judged how it
+sounds. Everything else below is still to check.
 
 ## 1. Set up the computer, once
 
@@ -95,6 +101,12 @@ Phone and Android version: ____________  Date: ____________
 - [ ] Draw, erase, undo and clear. Turn the phone: the drawing stays in place.
 - [ ] Drawing with a palm resting on the screen adds no extra lines.
 - [ ] Memory Match can be finished in each class.
+- [ ] Balloon Pop: balloons float up, and the right one bursts.
+- [ ] Build a Word: letters fill the places; a wrong letter changes nothing.
+- [ ] Xylophone: each bar sounds at once when touched, also several quickly.
+- [ ] Following the star plays the whole tune and earns a star.
+- [ ] Wait nine seconds in a game: the answer moves gently to help.
+- [ ] My Garden: toys follow the finger, and are still there after reopening.
 
 **Montessori activities**
 - [ ] Sorting and puzzles: pieces follow the finger and drop where expected.

@@ -7,6 +7,7 @@ import 'package:sano_sathi/core/services/audio_output.dart';
 import 'package:sano_sathi/core/services/audio_service.dart';
 import 'package:sano_sathi/core/services/clock.dart';
 import 'package:sano_sathi/core/storage/memory_repositories.dart';
+import 'package:sano_sathi/features/garden/presentation/garden_notifier.dart';
 import 'package:sano_sathi/features/profile/domain/child_profile.dart';
 import 'package:sano_sathi/features/profile/presentation/profile_notifier.dart';
 import 'package:sano_sathi/features/progress/presentation/progress_notifier.dart';
@@ -74,6 +75,7 @@ class Harness {
   final MemorySettingsRepository settings;
   final MemoryProfileRepository profile;
   final progress = MemoryProgressRepository();
+  final garden = MemoryGardenRepository();
   final FakeAudio audio;
   DateTime Function() clock = DateTime.now;
 
@@ -82,6 +84,7 @@ class Harness {
       settingsRepositoryProvider.overrideWithValue(settings),
       profileRepositoryProvider.overrideWithValue(profile),
       progressRepositoryProvider.overrideWithValue(progress),
+      gardenRepositoryProvider.overrideWithValue(garden),
       audioOutputProvider.overrideWithValue(audio),
       clockProvider.overrideWithValue(() => clock()),
     ],

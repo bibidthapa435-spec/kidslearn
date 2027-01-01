@@ -51,7 +51,7 @@ class _CardSetScreenState extends ConsumerState<CardSetScreen> {
   }
 
   void _speak(AppLanguage language) => _audio.speak(
-    language == AppLanguage.nepali ? _item.spokenNepali : _item.spokenEnglish,
+    language == AppLanguage.nepali ? _item.lessonNepali : _item.lessonEnglish,
     language,
   );
 

@@ -1,15 +1,16 @@
 /// How young a phone's voice sounds, best first.
 enum VoiceStyle {
-  child(1.15),
-  woman(1.35),
-  unknown(1.35),
+  child(1.3),
+  woman(1.55),
+  unknown(1.55),
 
   /// Used only when the phone has nothing else.
-  man(1.6);
+  man(1.75);
 
   const VoiceStyle(this.pitch);
 
-  /// Raised until the voice sounds like a cheerful young friend.
+  /// Raised until the voice sounds like a bright, lively teacher of small
+  /// children.
   final double pitch;
 
   static final _child = RegExp(r'\b(ana|maisie|junior|child|kid)\b');

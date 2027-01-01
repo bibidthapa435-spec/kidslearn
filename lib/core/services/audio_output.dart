@@ -16,7 +16,18 @@ enum SoundEffect {
   badge(Duration(milliseconds: 1400)),
   finish(Duration(milliseconds: 1200)),
   boing(Duration(milliseconds: 600)),
-  welcome(Duration(milliseconds: 1900));
+  welcome(Duration(milliseconds: 1900)),
+  // The bars of the xylophone, from the lowest.
+  note1(Duration.zero),
+  note2(Duration.zero),
+  note3(Duration.zero),
+  note4(Duration.zero),
+  note5(Duration.zero),
+  note6(Duration.zero),
+  note7(Duration.zero),
+  note8(Duration.zero);
+
+  static const notes = [note1, note2, note3, note4, note5, note6, note7, note8];
 
   const SoundEffect(this.length);
 
@@ -115,7 +126,7 @@ class DeviceAudioOutput implements AudioOutput {
     _finishSpeech();
     final voice = await _voiceFor(language);
     if (voice == null || request != _latest) return;
-    final rate = slow ? 0.3 : 0.4;
+    final rate = slow ? 0.3 : 0.37;
     for (final step in [
       _tts.stop,
       // A browser drops words that follow a stop too closely.

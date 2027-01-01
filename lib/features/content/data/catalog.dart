@@ -226,6 +226,53 @@ abstract final class Catalog {
       ('Rice', 'भात', '🍚'),
       ('Shoe', 'जुत्ता', '👟'),
     ]),
+    _pictures(
+      LearningCategory.vehicles,
+      'common',
+      LearningLevel.nursery,
+      const [
+        ('Car', 'कार', '🚗'),
+        ('Bus', 'बस', '🚌'),
+        ('Bicycle', 'साइकल', '🚲'),
+        ('Train', 'रेल', '🚂'),
+        ('Aeroplane', 'हवाईजहाज', '✈️'),
+        ('Ship', 'पानीजहाज', '🚢'),
+      ],
+    ),
+    _pictures(LearningCategory.vehicles, 'more', LearningLevel.lkg, const [
+      ('Truck', 'ट्रक', '🚚'),
+      ('Tractor', 'ट्र्याक्टर', '🚜'),
+      ('Motorcycle', 'मोटरसाइकल', '🏍️'),
+      ('Helicopter', 'हेलिकप्टर', '🚁'),
+      ('Ambulance', 'एम्बुलेन्स', '🚑'),
+      ('Fire engine', 'दमकल', '🚒'),
+    ]),
+    _pictures(LearningCategory.body, 'common', LearningLevel.nursery, const [
+      ('Eye', 'आँखा', '👁️'),
+      ('Ear', 'कान', '👂'),
+      ('Nose', 'नाक', '👃'),
+      ('Lips', 'ओठ', '👄'),
+      ('Hand', 'हात', '✋'),
+      ('Foot', 'खुट्टा', '🦶'),
+      ('Tooth', 'दाँत', '🦷'),
+      ('Tongue', 'जिब्रो', '👅'),
+    ]),
+    _pictures(LearningCategory.nature, 'common', LearningLevel.nursery, const [
+      ('Sun', 'सूर्य', '☀️'),
+      ('Moon', 'चन्द्रमा', '🌙'),
+      ('Star', 'तारा', '⭐'),
+      ('Cloud', 'बादल', '☁️'),
+      ('Tree', 'रूख', '🌳'),
+      ('Flower', 'फूल', '🌸'),
+    ]),
+    _pictures(LearningCategory.nature, 'more', LearningLevel.lkg, const [
+      ('Rain', 'वर्षा', '🌧️'),
+      ('Rainbow', 'इन्द्रेणी', '🌈'),
+      ('Mountain', 'हिमाल', '🏔️'),
+      ('Snow', 'हिउँ', '❄️'),
+      ('Fire', 'आगो', '🔥'),
+      ('Leaf', 'पात', '🍃'),
+    ]),
   ];
 
   static List<LearningSet> setsFor(

@@ -104,6 +104,19 @@ void main() {
     _Note(131, 1.28, 0.8, loud: 0.8),
     _Note(600, 1.6, 0.1, to: 1700, loud: 0.5, pluck: false),
   ], peak: 0.42);
+  // A toy xylophone.
+  for (final (i, hz) in const [
+    523.25,
+    587.33,
+    659.25,
+    698.46,
+    783.99,
+    880.0,
+    987.77,
+    1046.5,
+  ].indexed) {
+    _write('note${i + 1}', [_Note(hz, 0, 1.1)], peak: 0.45);
+  }
   _write('music', _music(), peak: 0.35, rate: 11025);
 }
 

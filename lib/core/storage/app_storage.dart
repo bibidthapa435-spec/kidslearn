@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
+import '../../features/garden/data/hive_garden_repository.dart';
+import '../../features/garden/domain/garden.dart';
 import '../../features/profile/data/hive_profile_repository.dart';
 import '../../features/profile/domain/child_profile.dart';
 import '../../features/progress/data/hive_progress_repository.dart';
@@ -14,11 +16,13 @@ class AppStorage {
     required this.settings,
     required this.profile,
     required this.progress,
+    required this.garden,
   });
 
   final SettingsRepository settings;
   final ProfileRepository profile;
   final ProgressRepository progress;
+  final GardenRepository garden;
 
   static Future<AppStorage> open() {
     final hive = Hive.initFlutter('sano_sathi');
@@ -31,6 +35,7 @@ class AppStorage {
       settings: PrefsSettingsRepository.open,
       profile: () async => HiveProfileRepository(await box('profile')),
       progress: () async => HiveProgressRepository(await box('progress')),
+      garden: () async => HiveGardenRepository(await box('garden')),
     );
   }
 
@@ -40,16 +45,19 @@ class AppStorage {
     required Future<SettingsRepository> Function() settings,
     required Future<ProfileRepository> Function() profile,
     required Future<ProgressRepository> Function() progress,
+    required Future<GardenRepository> Function() garden,
   }) async {
-    final (openSettings, openProfile, openProgress) = await (
+    final (openSettings, openProfile, openProgress, openGarden) = await (
       _orMemory(settings, MemorySettingsRepository.new),
       _orMemory(profile, MemoryProfileRepository.new),
       _orMemory(progress, MemoryProgressRepository.new),
+      _orMemory(garden, MemoryGardenRepository.new),
     ).wait;
     return AppStorage(
       settings: openSettings,
       profile: openProfile,
       progress: openProgress,
+      garden: openGarden,
     );
   }
 

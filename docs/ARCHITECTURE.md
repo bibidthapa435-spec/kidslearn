@@ -27,22 +27,22 @@ lib/
     onboarding/             splash, welcome, language, profile, level
     home/                   tiles and what each one offers
     learning/               picture cards
-    quiz/                   listen and tap (Phonics and Find It)
+    quiz/                   listen and tap (Phonics, Find It and Balloon Pop)
     tracing/                free drawing and letter tracing
-    games/                  Memory Match
+    games/                  Memory Match, Build a Word, Xylophone, and the games menu
+    garden/                 My Garden: toys that arrive with stars
     activities/             sorting, matching, patterns, puzzles, maths
     parent/                 parent check, dashboard, history, settings, breaks
 ```
-
-A later phase adds `rewards/` beside these.
 
 Activity rules (`buildQuiz`, `TraceScorer`, `MemoryGame`) are plain Dart in each
 feature's `domain` folder. The state of one round lives in its screen; only
 settings, profile and progress are shared through Riverpod.
 
 Activities save their stars through the existing progress store, under the ids
-`phonics_english`, `phonics_nepali`, `game_find`, `game_memory` and
-`trace_<item id>`. Renaming an id would orphan its history.
+`phonics_english`, `phonics_nepali`, the `game_...` ids in `ActivityIds` and
+`trace_<item id>`. Renaming an id would orphan its history. The same holds for
+the names of `GardenToy`, which the garden is saved under.
 
 ## Montessori activities
 
@@ -73,6 +73,7 @@ To add an activity: add it to `MontessoriActivity`, write its rounds in `RoundBu
 | `AppSettings` | language, soundOn, voiceOn, slowVoice, musicOn, three volumes, dailyGoal, breakMinutes | SharedPreferences |
 | `ChildProfile` | nickname, avatar, level | Hive box `profile` |
 | `LearningProgress` | stars, completions per activity, active days, history (activity and time) | Hive box `progress` |
+| `Garden` | the toys put down, and where each one stands | Hive box `garden` |
 
 Hive holds plain maps through `toMap`/`fromMap`, so there is no generated code. `fromMap` supplies defaults for missing or damaged values, so an update or a bad record cannot stop the app opening.
 
@@ -84,13 +85,15 @@ Screens only call `AudioService`. It reads the settings and gives each sound its
 2. Speech waits for the chime. A newer word replaces an older one.
 3. Music pauses for the whole word, and returns 8 seconds after the last one, or soon after leaving the screen.
 
-`DeviceAudioOutput` picks an installed voice that works offline: one that speaks the language, then the youngest-sounding (`VoiceStyle`: child, woman, man), then the clearest. Each is raised in pitch to sound like a young friend. Phones do not say who a voice sounds like, so known names are used. Our players do not take Android's audio focus, because one would then silence another. Tests use `FakeAudio`, which records what was heard.
+`DeviceAudioOutput` picks an installed voice that works offline: one that speaks the language, then the youngest-sounding (`VoiceStyle`: child, woman, man), then the clearest. Each is raised in pitch to sound like a lively teacher. Cards and letter charts use `lessonNepali` and `lessonEnglish` ("यो क हो। क, कलम।"); games use the shorter words. Phones do not say who a voice sounds like, so known names are used. Our players do not take Android's audio focus, because one would then silence another. Tests use `FakeAudio`, which records what was heard.
 
 The sounds are cartoon pops, boings and slide whistles made by `tool/make_sounds.dart`. The welcome tune plays with the loading picture, or at the first touch in a browser, which allows no sound before that.
 
 "Play next" on Home uses `nextActivity`: new, from the child's class, and a different subject from the last one.
 
-Badges (`star_badge.dart`) are worked out from the star count, so nothing extra is saved.
+Badges (`star_badge.dart`) and the toys a child owns (`garden.dart`) are worked out from the star count, so only the places of the toys are saved. Starting progress again takes the toys away until their stars are earned again.
+
+In listening games and Build a Word, the answer moves gently after two wrong picks, or when a child has not touched anything for nine seconds (`hintAfter`).
 
 ## Error handling
 

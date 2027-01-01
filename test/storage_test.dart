@@ -62,7 +62,9 @@ void main() {
       profile: () async =>
           HiveProfileRepository(await Hive.openBox<dynamic>('profile')),
       progress: () async => throw StateError('progress'),
+      garden: () async => throw StateError('garden'),
     );
+    expect(storage.garden.load().placed, isEmpty);
     expect(storage.settings.load().soundOn, isTrue);
     expect(storage.progress.load().stars, 0);
     expect(storage.profile, isA<HiveProfileRepository>());

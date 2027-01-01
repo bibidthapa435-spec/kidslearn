@@ -5,6 +5,7 @@ import '../core/services/audio_output.dart';
 import '../core/services/audio_service.dart';
 import '../core/storage/app_storage.dart';
 import '../core/theme/app_theme.dart';
+import '../features/garden/presentation/garden_notifier.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/onboarding_screens.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
@@ -55,6 +56,7 @@ class _SanoSathiBootState extends State<SanoSathiBoot> {
         settingsRepositoryProvider.overrideWithValue(storage.settings),
         profileRepositoryProvider.overrideWithValue(storage.profile),
         progressRepositoryProvider.overrideWithValue(storage.progress),
+        gardenRepositoryProvider.overrideWithValue(storage.garden),
         if (widget.audio case final audio?)
           audioOutputProvider.overrideWithValue(audio),
       ],

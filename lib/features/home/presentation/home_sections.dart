@@ -9,6 +9,7 @@ import '../../content/data/catalog.dart';
 import '../../content/domain/learning_item.dart';
 import '../../content/domain/learning_level.dart';
 import '../../games/presentation/game_options.dart';
+import '../../garden/presentation/garden_screen.dart';
 import '../../learning/presentation/category_screen.dart';
 import '../../quiz/presentation/phonics_options.dart';
 import '../../tracing/presentation/drawing_options.dart';
@@ -21,6 +22,8 @@ enum HomeSection {
   shapesColors,
   animalsBirds,
   fruitsVegetables,
+  myWorld,
+  garden,
   phonics,
   drawing,
   games,
@@ -56,6 +59,8 @@ extension HomeSectionDetails on HomeSection {
     HomeSection.shapesColors => strings.shapesAndColors,
     HomeSection.animalsBirds => strings.animalsAndBirds,
     HomeSection.fruitsVegetables => strings.fruitsAndVegetables,
+    HomeSection.myWorld => strings.myWorld,
+    HomeSection.garden => strings.garden,
     HomeSection.phonics => strings.phonics,
     HomeSection.drawing => strings.drawing,
     HomeSection.games => strings.games,
@@ -73,6 +78,8 @@ extension HomeSectionDetails on HomeSection {
     HomeSection.shapesColors => '🎨',
     HomeSection.animalsBirds => '🐘',
     HomeSection.fruitsVegetables => '🍎',
+    HomeSection.myWorld => '🌍',
+    HomeSection.garden => '🏡',
     HomeSection.phonics => '👂',
     HomeSection.drawing => '🖍️',
     HomeSection.games => '🧩',
@@ -96,6 +103,8 @@ extension HomeSectionDetails on HomeSection {
     HomeSection.fruitsVegetables => AppColors.category(
       LearningCategory.vegetables,
     ),
+    HomeSection.myWorld => AppColors.category(LearningCategory.vehicles),
+    HomeSection.garden => gardenColor,
     HomeSection.phonics => AppColors.category(LearningCategory.words),
     HomeSection.drawing => AppColors.category(LearningCategory.birds),
     HomeSection.games => AppColors.category(LearningCategory.fruits),
@@ -122,11 +131,24 @@ extension HomeSectionDetails on HomeSection {
       LearningCategory.fruits,
       LearningCategory.vegetables,
     ],
+    HomeSection.myWorld => [
+      LearningCategory.vehicles,
+      LearningCategory.body,
+      LearningCategory.nature,
+    ],
     _ => const [],
   };
 
   /// What this section offers a child at [level]. Empty hides the tile.
   List<MenuOption> options(LearningLevel level, Strings strings) => [
+    if (this == HomeSection.garden)
+      MenuOption(
+        key: const ValueKey('garden'),
+        label: strings.garden,
+        picture: picture,
+        color: color,
+        builder: (_) => const GardenScreen(),
+      ),
     if (this == HomeSection.phonics) ...phonicsOptions(level, strings),
     if (this == HomeSection.drawing) ...drawingOptions(level, strings),
     if (this == HomeSection.games) ...gameOptions(level, strings),

@@ -11,6 +11,9 @@ enum LearningCategory {
   fruits,
   vegetables,
   words,
+  vehicles,
+  body,
+  nature,
 }
 
 enum ShapeKind {
@@ -76,6 +79,22 @@ class LearningItem {
   final ItemVisual visual;
   final String spokenEnglish;
   final String spokenNepali;
+
+  /// How a teacher says a letter while showing it: "This is A. A for Apple."
+  /// Anything else is just named. Games ask with the shorter words above.
+  String get lessonEnglish => switch (visual) {
+    LetterVisual(:final letter) when english.isNotEmpty =>
+      'This is $letter. $letter for $english.',
+    LetterVisual(:final letter) => 'This is $letter.',
+    _ => spokenEnglish,
+  };
+
+  String get lessonNepali => switch (visual) {
+    LetterVisual(:final letter) when nepali != letter =>
+      'यो $letter हो। $letter, $nepali।',
+    LetterVisual(:final letter) => 'यो $letter हो।',
+    _ => spokenNepali,
+  };
 }
 
 /// A short run of cards a small child can finish in one sitting.

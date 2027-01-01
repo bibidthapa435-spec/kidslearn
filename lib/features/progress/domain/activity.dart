@@ -9,6 +9,10 @@ abstract final class ActivityIds {
   static const listenNepali = 'phonics_nepali';
   static const findIt = 'game_find';
   static const memoryMatch = 'game_memory';
+  static const balloons = 'game_balloons';
+  static const spellEnglish = 'game_spell_english';
+  static const spellNepali = 'game_spell_nepali';
+  static const music = 'game_music';
 }
 
 /// The subjects that progress is reported under.
@@ -19,6 +23,7 @@ enum ActivityArea {
   shapesColors,
   animalsBirds,
   fruitsVegetables,
+  world,
   tracing,
   games,
   sorting,
@@ -43,6 +48,9 @@ enum ActivityArea {
     LearningCategory.animals || LearningCategory.birds => animalsBirds,
     LearningCategory.fruits || LearningCategory.vegetables => fruitsVegetables,
     LearningCategory.words => phonics,
+    LearningCategory.vehicles ||
+    LearningCategory.body ||
+    LearningCategory.nature => world,
   };
 }
 
@@ -77,8 +85,8 @@ class ListenActivity extends Activity {
 }
 
 class GameActivity extends Activity {
-  const GameActivity(String id)
-    : super(id, ActivityArea.games, LearningLevel.nursery);
+  const GameActivity(String id, [LearningLevel level = LearningLevel.nursery])
+    : super(id, ActivityArea.games, level);
 }
 
 /// One class's step of a Montessori activity.
@@ -105,6 +113,10 @@ List<Activity> buildActivities(List<LearningSet> sets) => [
         TraceActivity(item, set.category, traceLevelOf(set)),
   const GameActivity(ActivityIds.findIt),
   const GameActivity(ActivityIds.memoryMatch),
+  const GameActivity(ActivityIds.balloons),
+  const GameActivity(ActivityIds.music),
+  const GameActivity(ActivityIds.spellEnglish, LearningLevel.lkg),
+  const GameActivity(ActivityIds.spellNepali, LearningLevel.lkg),
   for (final activity in MontessoriActivity.values)
     for (final step in activity.steps) MontessoriStep(activity, step),
 ];

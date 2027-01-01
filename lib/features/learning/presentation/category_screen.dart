@@ -26,6 +26,9 @@ String categoryPicture(LearningCategory category) => switch (category) {
   LearningCategory.fruits => '🍎',
   LearningCategory.vegetables => '🥕',
   LearningCategory.words => '📖',
+  LearningCategory.vehicles => '🚗',
+  LearningCategory.body => '✋',
+  LearningCategory.nature => '🌳',
 };
 
 /// Opens a subject: straight to the cards when there is only one set.

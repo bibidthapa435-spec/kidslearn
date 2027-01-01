@@ -1,6 +1,7 @@
 import '../../features/activities/domain/montessori_activity.dart';
 import '../../features/content/domain/learning_item.dart';
 import '../../features/content/domain/learning_level.dart';
+import '../../features/games/domain/tunes.dart';
 import '../../features/settings/domain/app_settings.dart';
 
 /// The few interface strings. Children's screens lean on pictures instead.
@@ -16,6 +17,7 @@ class Strings {
   String get shapesAndColors => _pick('आकार र रङ', 'Shapes & Colours');
   String get animalsAndBirds => _pick('जनावर र चरा', 'Animals & Birds');
   String get fruitsAndVegetables => _pick('फलफूल र तरकारी', 'Fruits & Veg');
+  String get myWorld => _pick('मेरो संसार', 'My World');
   String get phonics => _pick('उच्चारण', 'Phonics');
   String get listen => _pick('सुन', 'Listen');
   String get tryAgain => _pick('फेरि प्रयास गर!', 'Try again!');
@@ -28,6 +30,24 @@ class Strings {
   String get games => _pick('खेल', 'Games');
   String get findIt => _pick('खोज', 'Find It');
   String get memoryMatch => _pick('जोडी मिलाऊ', 'Memory Match');
+  String get balloons => _pick('बेलुन फुटाऊ', 'Balloon Pop');
+  String get buildWord => _pick('शब्द बनाऊ', 'Build a Word');
+  String get xylophone => _pick('बाजा बजाऊ', 'Xylophone');
+  String get garden => _pick('मेरो बगैँचा', 'My Garden');
+  String get newToy => _pick('नयाँ खेलौना!', 'New toy!');
+
+  /// The bars of the xylophone, from the lowest.
+  List<String> get noteNames => language == AppLanguage.nepali
+      ? const ['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा']
+      : const ['Do', 'Re', 'Mi', 'Fa', 'So', 'La', 'Ti', 'Do'];
+
+  /// Null is free play.
+  String tune(Tune? tune) => switch (tune) {
+    null => _pick('आफैँ बजाऊ', 'Free play'),
+    Tune.twinkle => 'Twinkle, Twinkle, Little Star',
+    Tune.lamb => 'Mary Had a Little Lamb',
+    Tune.joy => 'Ode to Joy',
+  };
   String get card => _pick('पत्ती', 'Card');
   String get start => _pick('सुरु गरौँ', 'Start');
   String get next => _pick('अर्को', 'Next');
@@ -96,6 +116,9 @@ class Strings {
     LearningCategory.fruits => _pick('फलफूल', 'Fruits'),
     LearningCategory.vegetables => _pick('तरकारी', 'Vegetables'),
     LearningCategory.words => _pick('शब्द', 'Words'),
+    LearningCategory.vehicles => _pick('सवारी साधन', 'Vehicles'),
+    LearningCategory.body => _pick('मेरो शरीर', 'My Body'),
+    LearningCategory.nature => _pick('प्रकृति', 'Nature'),
   };
 
   String group(ActivityGroup group) => switch (group) {

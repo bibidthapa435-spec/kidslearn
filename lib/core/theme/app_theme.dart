@@ -54,6 +54,9 @@ abstract final class AppColors {
     LearningCategory.fruits => const Color(0xFFC92F46),
     LearningCategory.vegetables => const Color(0xFF437C26),
     LearningCategory.words => const Color(0xFF4656B8),
+    LearningCategory.vehicles => const Color(0xFF0E7490),
+    LearningCategory.body => const Color(0xFFB5478A),
+    LearningCategory.nature => const Color(0xFF3B7A2A),
   };
 
   static Color group(ActivityGroup group) => switch (group) {

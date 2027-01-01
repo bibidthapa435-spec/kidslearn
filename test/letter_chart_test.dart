@@ -23,6 +23,10 @@ const _vowels = [
 
 Finder _letter(String letter) => find.byKey(ValueKey('letter_$letter'));
 
+/// The letter in "This is A." or "यो क हो।".
+String _taught(String text) =>
+    RegExp(r'^(?:This is |यो )(\S+?)(?:\.| हो)').firstMatch(text)![1]!;
+
 void main() {
   for (final (name, size, scale) in [
     ('phone', const Size(375, 812), 1.0),
@@ -57,8 +61,7 @@ void main() {
           expect(tester.takeException(), isNull, reason: letter);
         }
         expect([
-          for (final (text, _) in app.audio.spoken)
-            text.split(RegExp('[.।]')).first,
+          for (final (text, _) in app.audio.spoken) _taught(text),
         ], letters);
         expect(app.audio.spoken.map((s) => s.$2).toSet(), {language});
         expect(app.progress.value.stars, 0);
@@ -81,10 +84,13 @@ void main() {
     await tapOn(tester, find.byKey(const ValueKey(HomeSection.englishLetters)));
     await tapOn(tester, find.byKey(const ValueKey('letterChart')));
     await tapOn(tester, _letter('C'));
-    expect(app.audio.spoken.last, ('C. Cat', AppLanguage.english));
+    expect(app.audio.spoken.last, (
+      'This is C. C for Cat.',
+      AppLanguage.english,
+    ));
     expect(find.text('Cat'), findsOneWidget);
     await tapOn(tester, find.byKey(const ValueKey('chosenLetter')));
-    expect(app.audio.spoken.last.$1, 'C. Cat');
+    expect(app.audio.spoken.last.$1, 'This is C. C for Cat.');
 
     await tapOn(tester, find.byTooltip('पछाडि'));
     await tapOn(tester, find.byKey(const ValueKey('english_a')));

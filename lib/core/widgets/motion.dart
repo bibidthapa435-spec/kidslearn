@@ -81,3 +81,46 @@ class Wiggle extends StatelessWidget {
     child: child,
   );
 }
+
+/// Grows and shrinks a few times to say "touch me". With less motion it is
+/// simply a little larger.
+class Beckon extends StatelessWidget {
+  const Beckon({super.key, required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: active ? 1 : 0),
+      duration: Duration(milliseconds: active && !still ? 2400 : 0),
+      builder: (_, t, child) => Transform.scale(
+        scale: active && still ? 1.06 : 1 + sin(t * pi * 4).abs() * 0.08,
+        child: child,
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Dips each time [count] changes, like something that has been hit.
+class Strike extends StatelessWidget {
+  const Strike({super.key, required this.count, required this.child});
+
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    key: ValueKey(count),
+    tween: Tween(
+      begin: count == 0 || MediaQuery.disableAnimationsOf(context) ? 1 : 0.92,
+      end: 1,
+    ),
+    duration: const Duration(milliseconds: 220),
+    builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+    child: child,
+  );
+}

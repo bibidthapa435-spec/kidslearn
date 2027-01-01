@@ -5,10 +5,13 @@ import '../l10n/strings_provider.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 import '../../features/content/domain/learning_item.dart';
+import '../../features/garden/presentation/garden_notifier.dart';
+import '../../features/garden/presentation/garden_screen.dart';
 import '../../features/progress/presentation/progress_notifier.dart';
 import '../../features/profile/presentation/profile_notifier.dart';
 import 'celebration.dart';
 import 'child_widgets.dart';
+import 'menu_widgets.dart';
 
 /// The celebration shown when something is finished.
 class FinishedView extends ConsumerStatefulWidget {
@@ -57,6 +60,7 @@ class _FinishedViewState extends ConsumerState<FinishedView> {
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const NewBadge(),
+          const _NewToy(),
           const SizedBox(height: 32),
           BigButton(
             label: strings.done,
@@ -93,6 +97,50 @@ class NewBadge extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ],
+    );
+  }
+}
+
+/// Shows the toy that the latest star brought for the garden, if it did.
+class _NewToy extends ConsumerWidget {
+  const _NewToy();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final toy = ref.watch(newToyProvider);
+    if (toy == null) return const SizedBox();
+    final strings = ref.watch(stringsProvider);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: TapCard(
+        key: const ValueKey('newToy'),
+        color: const Color(0xFFDDF3D0),
+        // Straight to the garden, and back to where the child was.
+        onTap: () => openScreen(context, (_) => const GardenScreen()),
+        child: Row(
+          children: [
+            EmojiPicture(toy.picture, size: 72),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.newToy,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  Text('${strings.garden} 🏡'),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.play_circle_fill_rounded,
+              size: 48,
+              color: gardenColor,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

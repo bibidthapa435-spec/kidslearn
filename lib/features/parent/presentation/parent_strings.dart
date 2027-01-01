@@ -129,6 +129,7 @@ class ParentStrings {
     ActivityArea.shapesColors => child.shapesAndColors,
     ActivityArea.animalsBirds => child.animalsAndBirds,
     ActivityArea.fruitsVegetables => child.fruitsAndVegetables,
+    ActivityArea.world => child.myWorld,
     ActivityArea.tracing => _pick('लेखन अभ्यास', 'Tracing'),
     ActivityArea.games => child.games,
     ActivityArea.sorting => child.group(ActivityGroup.sorting),
@@ -146,8 +147,14 @@ class ParentStrings {
       '${_pick('लेखन', 'Trace')}: ${glyphOf(item, child.language)}',
     ListenActivity(:final category) =>
       '${child.listen} ${child.category(category)}',
-    GameActivity(id: ActivityIds.findIt) => child.findIt,
-    GameActivity() => child.memoryMatch,
+    GameActivity(:final id) => switch (id) {
+      ActivityIds.findIt => child.findIt,
+      ActivityIds.balloons => child.balloons,
+      ActivityIds.music => child.xylophone,
+      ActivityIds.spellEnglish => '${child.buildWord}: ABC',
+      ActivityIds.spellNepali => '${child.buildWord}: कखग',
+      _ => child.memoryMatch,
+    },
     MontessoriStep(:final activity, :final minLevel) =>
       '${child.group(activity.group)}: ${child.montessori(activity)} '
           '(${child.level(minLevel)})',

@@ -62,6 +62,7 @@ void main() {
           settings: app.settings,
           profile: app.profile,
           progress: app.progress,
+          garden: app.garden,
         ),
         audio: app.audio,
       ),
@@ -134,9 +135,12 @@ void main() {
     await tester.pumpWidget(
       app.wrap(MaterialApp(home: CardSetScreen(set: _set('english_a')))),
     );
-    expect(app.audio.spoken.single, ('A. Apple', AppLanguage.english));
+    expect(app.audio.spoken.single, (
+      'This is A. A for Apple.',
+      AppLanguage.english,
+    ));
     await tapOn(tester, find.text('स्याउ'));
-    expect(app.audio.spoken.last, ('स्याउ', AppLanguage.nepali));
+    expect(app.audio.spoken.last, ('यो A हो। A, स्याउ।', AppLanguage.nepali));
   });
 
   testWidgets('mute silences speech and effects', (tester) async {

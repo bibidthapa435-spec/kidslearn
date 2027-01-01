@@ -9,16 +9,34 @@ import '../../content/domain/learning_level.dart';
 import '../../progress/domain/activity.dart';
 import '../../quiz/domain/quiz.dart';
 import '../../quiz/presentation/quiz_screen.dart';
+import '../../settings/domain/app_settings.dart';
 import '../domain/memory_game.dart';
+import '../domain/spell_game.dart';
 import 'memory_screen.dart';
+import 'spell_screen.dart';
+import 'xylophone_screen.dart';
 
 List<LearningItem> _itemsOf(LearningCategory category, LearningLevel level) => [
   for (final set in Catalog.setsFor(category, level)) ...set.items,
 ];
 
+/// The letter alone, without its example word.
+LearningItem _bare(LearningItem item) {
+  final letter = (item.visual as LetterVisual).letter;
+  return LearningItem(
+    id: item.id,
+    english: letter,
+    nepali: letter,
+    visual: LetterVisual(letter),
+  );
+}
+
 List<MenuOption> gameOptions(LearningLevel level, Strings strings) {
   final findColor = AppColors.category(LearningCategory.shapes);
   final memoryColor = AppColors.category(LearningCategory.colors);
+  final balloonColor = AppColors.category(LearningCategory.nepaliLetters);
+  const musicColor = Color(0xFF0E7490);
+  const spellColor = Color(0xFFB4570B);
   return [
     MenuOption(
       key: const ValueKey(ActivityIds.findIt),
@@ -38,6 +56,9 @@ List<MenuOption> gameOptions(LearningLevel level, Strings strings) {
             LearningCategory.birds,
             LearningCategory.fruits,
             LearningCategory.vegetables,
+            LearningCategory.vehicles,
+            LearningCategory.body,
+            LearningCategory.nature,
           ])
             _itemsOf(category, level),
         ],
@@ -45,6 +66,62 @@ List<MenuOption> gameOptions(LearningLevel level, Strings strings) {
         language: strings.language,
       ),
     ),
+    MenuOption(
+      key: const ValueKey(ActivityIds.balloons),
+      label: strings.balloons,
+      picture: '🎈',
+      color: balloonColor,
+      builder: (_) => QuizScreen(
+        progressId: ActivityIds.balloons,
+        title: strings.balloons,
+        color: balloonColor,
+        balloons: true,
+        pools: [
+          [
+            for (final item in _itemsOf(
+              strings.language == AppLanguage.nepali
+                  ? LearningCategory.nepaliLetters
+                  : LearningCategory.englishLetters,
+              level,
+            ))
+              _bare(item),
+          ],
+          _itemsOf(LearningCategory.numbers, level).take(20).toList(),
+        ],
+        choices: switch (level) {
+          LearningLevel.nursery => 3,
+          LearningLevel.lkg => 4,
+          LearningLevel.ukg => 6,
+        },
+        language: strings.language,
+      ),
+    ),
+    MenuOption(
+      key: const ValueKey(ActivityIds.music),
+      label: strings.xylophone,
+      picture: '🎹',
+      color: musicColor,
+      builder: (_) => const XylophoneScreen(color: musicColor),
+    ),
+    if (level.includes(LearningLevel.lkg))
+      for (final (id, language, letters) in const [
+        (ActivityIds.spellEnglish, AppLanguage.english, 'ABC'),
+        (ActivityIds.spellNepali, AppLanguage.nepali, 'कखग'),
+      ])
+        MenuOption(
+          key: ValueKey(id),
+          label: '${strings.buildWord} $letters',
+          picture: letters,
+          color: spellColor,
+          builder: (_) => SpellScreen(
+            progressId: id,
+            title: '${strings.buildWord} $letters',
+            color: spellColor,
+            words: spellWords(language, level),
+            extraLetters: level == LearningLevel.ukg ? 2 : 0,
+            language: language,
+          ),
+        ),
     MenuOption(
       key: const ValueKey(ActivityIds.memoryMatch),
       label: strings.memoryMatch,

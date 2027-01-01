@@ -128,13 +128,13 @@ void main() {
     for (final area in ActivityArea.values) {
       expect(find.byKey(ValueKey(area)), findsOneWidget);
     }
-    expect(find.text('1 / 2'), findsOneWidget); // games
+    expect(find.text('1 / 6'), findsOneWidget); // games
     expect(find.text('Trace: A'), findsOneWidget);
 
     await tapOn(tester, find.byKey(const ValueKey(ActivityArea.games)));
     expect(find.byType(AreaScreen), findsOneWidget);
     expect(find.text('Completed × 2'), findsOneWidget);
-    expect(find.text('Not yet'), findsOneWidget);
+    expect(find.text('Not yet'), findsNWidgets(5));
   });
 
   testWidgets('history lists newest first, then undated activities', (

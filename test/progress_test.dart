@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:sano_sathi/features/content/data/catalog.dart';
@@ -30,6 +31,7 @@ ProgressReport _report(
 
 void main() {
   test('the activity list matches what children can open', () {
+    const strings = Strings(AppLanguage.english);
     final ids = _activities.map((a) => a.id);
     expect(ids.toSet(), hasLength(ids.length));
     for (final level in LearningLevel.values) {
@@ -42,10 +44,15 @@ void main() {
           for (final item in traceItems(category, level)) traceProgressId(item),
       };
       expect(offered, shown);
+      expect(
+        {
+          for (final a in _activities)
+            if (a is GameActivity && level.includes(a.minLevel)) ValueKey(a.id),
+        },
+        {for (final option in gameOptions(level, strings)) option.key},
+      );
     }
-    const strings = Strings(AppLanguage.english);
     expect(phonicsOptions(LearningLevel.ukg, strings), hasLength(3));
-    expect(gameOptions(LearningLevel.ukg, strings), hasLength(2));
   });
 
   test('a new child has empty, not broken, progress', () {
@@ -99,7 +106,7 @@ void main() {
       expect(levels[LearningLevel.ukg]!.done, 0);
     }
     final games = _report(progress).areas[ActivityArea.games]!;
-    expect(games.fraction, 0.5);
+    expect((games.done, games.total), (1, 4));
   });
 
   test('the week counts calendar days and ends today', () {
