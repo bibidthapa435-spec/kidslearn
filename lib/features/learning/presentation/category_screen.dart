@@ -13,6 +13,7 @@ import '../../settings/domain/app_settings.dart';
 import '../../settings/presentation/settings_notifier.dart';
 import 'card_set_screen.dart';
 import 'item_visual_view.dart';
+import 'letter_chart_screen.dart';
 
 String categoryPicture(LearningCategory category) => switch (category) {
   LearningCategory.englishLetters => '🔤',
@@ -30,7 +31,8 @@ String categoryPicture(LearningCategory category) => switch (category) {
 /// Opens a subject: straight to the cards when there is only one set.
 Widget categoryDestination(LearningCategory category, LearningLevel level) {
   final sets = Catalog.setsFor(category, level);
-  return sets.length == 1
+  // Letters always have a menu, because it also offers the whole alphabet.
+  return sets.length == 1 && letterChartTitle(category) == null
       ? CardSetScreen(set: sets.single)
       : CategoryScreen(category: category, sets: sets);
 }
@@ -47,6 +49,7 @@ class CategoryScreen extends ConsumerWidget {
     final progress = ref.watch(progressProvider);
     final language = ref.watch(settingsProvider.select((s) => s.language));
     final color = AppColors.category(category);
+    final chart = letterChartTitle(category);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -56,8 +59,21 @@ class CategoryScreen extends ConsumerWidget {
               child: GridView.builder(
                 padding: const EdgeInsets.all(16),
                 gridDelegate: tileGridDelegate,
-                itemCount: sets.length,
-                itemBuilder: (context, index) {
+                itemCount: sets.length + (chart == null ? 0 : 1),
+                itemBuilder: (context, position) {
+                  if (chart != null && position == 0) {
+                    return MenuTile(
+                      key: const ValueKey('letterChart'),
+                      label: chart,
+                      picture: categoryPicture(category),
+                      color: color,
+                      onTap: () => openScreen(
+                        context,
+                        (_) => LetterChartScreen(category: category),
+                      ),
+                    );
+                  }
+                  final index = position - (chart == null ? 0 : 1);
                   final set = sets[index];
                   final first = set.items.first;
                   final name = language == AppLanguage.nepali
