@@ -126,6 +126,79 @@ void main() {
     expect(app.audio.spoken.last.$1, 'B. Ball');
   });
 
+  testWidgets('a drawing stays in place when the phone is turned', (
+    tester,
+  ) async {
+    useScreen(tester, const Size(400, 850));
+    await tester.pumpWidget(
+      Harness().wrap(const MaterialApp(home: FreeDrawingScreen())),
+    );
+    final board = find.byType(DrawingBoard);
+    final drawing = tester.widget<DrawingBoard>(board).controller;
+    Offset onScreen(Offset point) {
+      final (scale, shift) = drawing.fit(tester.getSize(board));
+      return point * scale + shift;
+    }
+
+    const corner = Offset(30, -30);
+    await tester.dragFrom(
+      tester.getBottomLeft(board) + corner,
+      const Offset(60, 0),
+    );
+    final before = onScreen(drawing.strokes.first.points.first);
+
+    tester.view.physicalSize = const Size(850, 400);
+    await tester.pumpAndSettle();
+    final turned = onScreen(drawing.strokes.first.points.first);
+    expect((Offset.zero & tester.getSize(board)).contains(turned), isTrue);
+
+    // A stroke made now lands under the finger.
+    await tester.dragFrom(
+      tester.getTopLeft(board) + const Offset(50, 60),
+      const Offset(40, 0),
+    );
+    final now = onScreen(drawing.strokes.last.points.first);
+    expect((now - const Offset(50, 60)).distance, lessThan(0.01));
+
+    tester.view.physicalSize = const Size(400, 850);
+    await tester.pumpAndSettle();
+    final back = onScreen(drawing.strokes.first.points.first);
+    expect((back - before).distance, lessThan(0.01));
+  });
+
+  testWidgets('a letter that cannot be measured can still be traced', (
+    tester,
+  ) async {
+    useScreen(tester, const Size(400, 850));
+    final app = Harness();
+    await tester.pumpWidget(
+      app.wrap(
+        ProviderScope(
+          overrides: [
+            glyphMeasurerProvider.overrideWithValue(
+              (_) async => throw StateError('no picture'),
+            ),
+          ],
+          child: MaterialApp(
+            home: TraceScreen(
+              items: traceItems(
+                LearningCategory.numbers,
+                LearningLevel.nursery,
+              ),
+              startAt: 0,
+              color: Colors.red,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(DrawingBoard), const Offset(0, 90));
+    await tapOn(tester, find.byTooltip('अर्को'));
+    expect(app.progress.value.stars, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('free drawing draws, undoes, erases and clears', (tester) async {
     useScreen(tester, const Size(320, 568));
     await tester.pumpWidget(

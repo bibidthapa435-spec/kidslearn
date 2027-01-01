@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:sano_sathi/core/storage/app_storage.dart';
 import 'package:sano_sathi/features/content/domain/learning_level.dart';
 import 'package:sano_sathi/features/profile/data/hive_profile_repository.dart';
 import 'package:sano_sathi/features/profile/domain/child_profile.dart';
@@ -53,6 +54,18 @@ void main() {
     expect(saved.stars, 2);
     expect(saved.completions, {'numbers_1': 2});
     expect(saved.activeDays, {'2027-01-05'});
+  });
+
+  test('one store that fails to open does not affect the others', () async {
+    final storage = await AppStorage.openEach(
+      settings: () async => throw StateError('settings'),
+      profile: () async =>
+          HiveProfileRepository(await Hive.openBox<dynamic>('profile')),
+      progress: () async => throw StateError('progress'),
+    );
+    expect(storage.settings.load().soundOn, isTrue);
+    expect(storage.progress.load().stars, 0);
+    expect(storage.profile, isA<HiveProfileRepository>());
   });
 
   test('damaged records fall back to safe values', () {

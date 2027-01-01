@@ -13,6 +13,7 @@ import '../../content/domain/learning_item.dart';
 import '../../learning/presentation/item_visual_view.dart';
 import '../../progress/presentation/progress_notifier.dart';
 import '../../settings/domain/app_settings.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../domain/quiz.dart';
 
 /// Seeded in tests so that rounds are predictable.
@@ -88,6 +89,11 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     widget.language,
   );
 
+  void _turnSoundOn() {
+    ref.read(settingsProvider.notifier).toggleSound();
+    _ask();
+  }
+
   void _choose(LearningItem item) {
     if (_answered) return;
     if (item != _round.answer) {
@@ -97,13 +103,16 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     }
     setState(() => _answered = true);
     _audio.success();
+    // Saved before the pause, so leaving early cannot lose the star.
+    if (_index == _rounds.length - 1) {
+      ref.read(progressProvider.notifier).completeSet(widget.progressId);
+    }
     _advance = Timer(const Duration(milliseconds: 1200), _next);
   }
 
   void _next() {
     if (_index == _rounds.length - 1) {
       setState(() => _finished = true);
-      ref.read(progressProvider.notifier).completeSet(widget.progressId);
       return;
     }
     setState(() {
@@ -119,11 +128,18 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     if (_finished) return FinishedView(onAgain: () => setState(_start));
     final strings = ref.watch(stringsProvider);
     final text = Theme.of(context).textTheme;
-    final feedback = _answered
-        ? strings.greatJob
-        : _wrong.isEmpty
-        ? ''
-        : strings.tryAgain;
+    final soundOn = ref.watch(settingsProvider.select((s) => s.soundOn));
+    final hasVoice = ref.watch(canSpeakProvider(widget.language)).value ?? true;
+    // This activity is played by ear, so silence has to be explained.
+    final (feedback, sign) = _answered
+        ? (strings.greatJob, null)
+        : _wrong.isNotEmpty
+        ? (strings.tryAgain, null)
+        : !soundOn
+        ? (strings.soundIsOff, Icons.volume_off_rounded)
+        : !hasVoice
+        ? (strings.noVoice(widget.language), Icons.voice_over_off_rounded)
+        : ('', null);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -131,14 +147,17 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
             ScreenHeader(title: widget.title, color: widget.color),
             if (_rounds.isNotEmpty) ...[
               FilledButton.icon(
+                key: const ValueKey('ask'),
                 style: FilledButton.styleFrom(
                   backgroundColor: widget.color,
                   minimumSize: const Size(220, 72),
                   textStyle: text.headlineMedium,
                   iconSize: 36,
                 ),
-                onPressed: _ask,
-                icon: const Icon(Icons.volume_up_rounded),
+                onPressed: soundOn ? _ask : _turnSoundOn,
+                icon: Icon(
+                  soundOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                ),
                 label: Text(
                   _nepali ? _round.answer.nepali : _round.answer.english,
                 ),
@@ -147,7 +166,15 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                 height: 48,
                 child: Center(
                   child: FittedBox(
-                    child: Text(feedback, style: text.titleLarge),
+                    child: Row(
+                      children: [
+                        if (sign != null) ...[
+                          Icon(sign, size: 28),
+                          const SizedBox(width: 8),
+                        ],
+                        Text(feedback, style: text.titleLarge),
+                      ],
+                    ),
                   ),
                 ),
               ),

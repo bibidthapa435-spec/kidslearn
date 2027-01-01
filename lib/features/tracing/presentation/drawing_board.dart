@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 class Stroke {
@@ -11,15 +13,35 @@ class Stroke {
 
 /// Holds the strokes and repaints the board as they grow.
 class DrawingController extends ChangeNotifier {
+  /// Measured on the board as it was when the drawing began.
   final strokes = <Stroke>[];
+  Size? _canvas;
 
-  void begin(Color? color, double width, Offset at) {
-    strokes.add(Stroke(color, width, at));
+  /// How the drawing sits on a board of another size, such as after the phone
+  /// is turned: scaled evenly to fit, and centred.
+  (double scale, Offset shift) fit(Size board) {
+    final canvas = _canvas;
+    if (canvas == null) return (1, Offset.zero);
+    final scale = min(board.width / canvas.width, board.height / canvas.height);
+    return (
+      scale,
+      board.center(Offset.zero) - canvas.center(Offset.zero) * scale,
+    );
+  }
+
+  Offset _toCanvas(Offset at, Size board) {
+    final (scale, shift) = fit(board);
+    return (at - shift) / scale;
+  }
+
+  void begin(Color? color, double width, Offset at, Size board) {
+    if (strokes.isEmpty) _canvas = board;
+    strokes.add(Stroke(color, width / fit(board).$1, _toCanvas(at, board)));
     notifyListeners();
   }
 
-  void extend(Offset to) {
-    strokes.last.points.add(to);
+  void extend(Offset to, Size board) {
+    strokes.last.points.add(_toCanvas(to, board));
     notifyListeners();
   }
 
@@ -79,13 +101,14 @@ class _DrawingBoardState extends State<DrawingBoard> {
         widget.color,
         widget.strokeWidth,
         event.localPosition,
+        context.size!,
       );
       widget.onStart?.call(event.localPosition);
     },
     onPointerMove: (event) {
       // The strokes can be cleared while a finger is still down.
       if (event.pointer != _finger || widget.controller.strokes.isEmpty) return;
-      widget.controller.extend(event.localPosition);
+      widget.controller.extend(event.localPosition, context.size!);
       widget.onMove?.call(event.localPosition);
     },
     onPointerUp: _lift,
@@ -117,6 +140,10 @@ class _StrokesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // A layer of its own lets the eraser remove strokes but not the paper.
     canvas.saveLayer(Offset.zero & size, Paint());
+    final (scale, shift) = controller.fit(size);
+    canvas
+      ..translate(shift.dx, shift.dy)
+      ..scale(scale);
     for (final stroke in controller.strokes) {
       final paint = Paint()
         ..color = stroke.color ?? const Color(0xFF000000)

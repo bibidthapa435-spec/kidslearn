@@ -11,9 +11,11 @@ import 'package:sano_sathi/features/settings/presentation/settings_notifier.dart
 
 /// Shared by the widget tests.
 class FakeAudio implements AudioOutput {
-  FakeAudio({this.broken = false});
+  FakeAudio({this.broken = false, this.hasVoice = true});
 
   final bool broken;
+  final bool hasVoice;
+  int stops = 0;
   final spoken = <(String, AppLanguage)>[];
   final effects = <SoundEffect>[];
 
@@ -27,7 +29,10 @@ class FakeAudio implements AudioOutput {
   Future<void> play(SoundEffect effect) async => effects.add(effect);
 
   @override
-  Future<void> stop() async {}
+  Future<bool> canSpeak(AppLanguage language) async => hasVoice;
+
+  @override
+  Future<void> stop() async => stops++;
 }
 
 class Harness {

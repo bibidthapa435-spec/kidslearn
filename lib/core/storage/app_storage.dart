@@ -20,23 +20,48 @@ class AppStorage {
   final ProfileRepository profile;
   final ProgressRepository progress;
 
-  static Future<AppStorage> open() async {
+  static Future<AppStorage> open() {
+    final hive = Hive.initFlutter('sano_sathi');
+    Future<Box<dynamic>> box(String name) async {
+      await hive;
+      return Hive.openBox<dynamic>(name);
+    }
+
+    return openEach(
+      settings: PrefsSettingsRepository.open,
+      profile: () async => HiveProfileRepository(await box('profile')),
+      progress: () async => HiveProgressRepository(await box('progress')),
+    );
+  }
+
+  /// Opens each store on its own. One that fails is kept in memory for this
+  /// session, and the others still load and save normally.
+  static Future<AppStorage> openEach({
+    required Future<SettingsRepository> Function() settings,
+    required Future<ProfileRepository> Function() profile,
+    required Future<ProgressRepository> Function() progress,
+  }) async {
+    final (openSettings, openProfile, openProgress) = await (
+      _orMemory(settings, MemorySettingsRepository.new),
+      _orMemory(profile, MemoryProfileRepository.new),
+      _orMemory(progress, MemoryProgressRepository.new),
+    ).wait;
+    return AppStorage(
+      settings: openSettings,
+      profile: openProfile,
+      progress: openProgress,
+    );
+  }
+
+  static Future<T> _orMemory<T>(
+    Future<T> Function() open,
+    T Function() memory,
+  ) async {
     try {
-      await Hive.initFlutter('sano_sathi');
-      return AppStorage(
-        settings: await PrefsSettingsRepository.open(),
-        profile: HiveProfileRepository(await Hive.openBox<dynamic>('profile')),
-        progress: HiveProgressRepository(
-          await Hive.openBox<dynamic>('progress'),
-        ),
-      );
+      return await open();
     } catch (error) {
       debugPrint('Storage unavailable, using memory: $error');
-      return AppStorage(
-        settings: MemorySettingsRepository(),
-        profile: MemoryProfileRepository(),
-        progress: MemoryProgressRepository(),
-      );
+      return memory();
     }
   }
 }

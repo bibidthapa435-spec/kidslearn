@@ -43,6 +43,11 @@ class Strings {
   String get done => _pick('सकियो', 'Done');
   String get muteSound => _pick('आवाज बन्द', 'Turn sound off');
   String get unmuteSound => _pick('आवाज खोल', 'Turn sound on');
+  String get soundIsOff =>
+      _pick('आवाज बन्द छ। माथि थिच।', 'Sound is off. Tap above.');
+  String noVoice(AppLanguage voice) => voice == AppLanguage.nepali
+      ? _pick('यो फोनमा नेपाली आवाज छैन', 'This phone has no Nepali voice')
+      : _pick('यो फोनमा अंग्रेजी आवाज छैन', 'This phone has no English voice');
   String get switchLanguage => _pick('English', 'नेपाली');
 
   String level(LearningLevel level) => switch (level) {

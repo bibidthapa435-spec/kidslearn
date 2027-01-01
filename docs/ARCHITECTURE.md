@@ -56,4 +56,10 @@ Hive holds plain maps through `toMap`/`fromMap`, so there is no generated code. 
 ## Error handling
 
 - Speech failures are caught in `SpeechService`: a phone with no voice shows a silent card, never an error.
-- If storage cannot be opened, the app runs with in-memory storage for that session.
+- Each store opens on its own. One that fails is kept in memory for that session, and the others still save.
+- Listening games show a sign when sound is off or the phone has no voice.
+- Speech stops when the app goes to the background.
+
+## Privacy
+
+The child's nickname, avatar, class and progress live in Hive and never leave the phone. Android's cloud backup and phone-to-phone transfer are limited to the language and sound settings by `backup_rules.xml` (Android 9 to 11) and `data_extraction_rules.xml` (Android 12 and newer). Moving to a new phone therefore starts a new profile. The release app requests no permissions.

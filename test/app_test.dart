@@ -204,6 +204,42 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 
+  testWidgets('the Back button retraces onboarding without saving', (
+    tester,
+  ) async {
+    useScreen(tester, const Size(400, 850));
+    final app = Harness();
+    await tester.pumpWidget(app.wrap(const SanoSathiApp()));
+    await tapOn(tester, find.text('सुरु गरौँ'));
+    await tapOn(tester, find.text('English'));
+    await tapOn(tester, find.text('Next'));
+    expect(find.text('Pick a class'), findsOneWidget);
+
+    Future<void> back() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    await back();
+    expect(find.text('Pick a friend'), findsOneWidget);
+    await back();
+    expect(find.text('नेपाली'), findsOneWidget);
+    await back();
+    expect(find.text('Start'), findsOneWidget);
+    expect(app.profile.value, isNull);
+  });
+
+  testWidgets('the whole journey works with reduced motion', (tester) async {
+    useScreen(tester, const Size(400, 850));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final app = Harness();
+    await _wholeJourney(tester, app);
+    expect(app.progress.value.stars, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a phone without a voice still shows the cards', (tester) async {
     final app = Harness(audio: FakeAudio(broken: true));
     await tester.pumpWidget(

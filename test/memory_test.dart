@@ -40,6 +40,26 @@ void main() {
     expect(game.isFinished, isTrue);
   });
 
+  testWidgets('leaving right after the last match keeps the star', (
+    tester,
+  ) async {
+    useScreen(tester, const Size(400, 850));
+    final app = Harness();
+    await tester.pumpWidget(
+      app.wrap(
+        MaterialApp(
+          home: MemoryScreen(items: _animals, pairs: 1, color: Colors.purple),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('card_0')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const ValueKey('card_1')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpWidget(const SizedBox());
+    expect(app.progress.value.stars, 1);
+  });
+
   testWidgets('finishing a game earns a star, and it can be replayed', (
     tester,
   ) async {

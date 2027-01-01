@@ -74,9 +74,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         () => setState(_game.hideMiss),
       );
     } else if (_game.isFinished) {
+      // Saved before the pause, so leaving early cannot lose the star.
+      ref.read(progressProvider.notifier).completeSet('game_memory');
       _pause = Timer(const Duration(milliseconds: 1000), () {
         setState(() => _finished = true);
-        ref.read(progressProvider.notifier).completeSet('game_memory');
         _audio.success();
       });
     }
