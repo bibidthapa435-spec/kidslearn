@@ -1,0 +1,28 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/storage/save_safely.dart';
+import '../domain/app_settings.dart';
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => throw UnimplementedError('Overridden at start-up'),
+);
+
+final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
+  SettingsNotifier.new,
+);
+
+class SettingsNotifier extends Notifier<AppSettings> {
+  @override
+  AppSettings build() => ref.watch(settingsRepositoryProvider).load();
+
+  Future<void> setLanguage(AppLanguage language) =>
+      _update(state.copyWith(language: language));
+
+  Future<void> toggleSound() =>
+      _update(state.copyWith(soundOn: !state.soundOn));
+
+  Future<void> _update(AppSettings next) {
+    state = next;
+    return saveSafely(() => ref.read(settingsRepositoryProvider).save(next));
+  }
+}

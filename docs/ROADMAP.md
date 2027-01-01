@@ -1,0 +1,36 @@
+# Sano Sathi: requirements and roadmap
+
+## Requirements in brief
+
+| Area | Decision |
+| --- | --- |
+| Users | Children aged 2–6 (Nursery, LKG, UKG); parents; Montessori schools |
+| Platform | Android first. The web build is for development preview only |
+| Languages | Nepali and English. Every learning item carries both |
+| Offline | All learning content ships inside the app. No account, no server, no analytics |
+| Privacy | Only a nickname and avatar are stored, and only on the device |
+| Reading | A child never has to read to proceed: pictures, speech and icons lead |
+| Mistakes | Never punished: no lost stars, no buzzers, no fail screens |
+
+## Risks
+
+| Risk | Plan |
+| --- | --- |
+| Many phones have no Nepali text-to-speech voice | Try `ne-NP`, then `hi-IN` (reads Devanagari, with a Hindi accent). Phase 7 adds recorded Nepali clips, which play before TTS |
+| Emoji pictures look different on each phone | Used as working illustrations; each item has one `picture` field, so artwork can replace them in Phase 7 |
+| Google Play "Designed for Families" rules | No ads, no tracking, no external links outside the parent area |
+| Nepali wording errors | A Nepali early-years teacher should review the catalog before release |
+
+## Phases
+
+A phase is finished only when `flutter analyze` is clean, all tests pass, and its screens have been opened and used.
+
+| Phase | Contents | Status |
+| --- | --- | --- |
+| 1. Foundation | Project, theme, storage, speech, onboarding, home, picture cards | Done |
+| 2. UI and activities | New home, phonics listen-and-tap, free drawing and tracing, Find It, Memory Match, class picker, animations | Done in code; not yet tried on an Android phone |
+| 3. Parent area | Parent check, language and level, sound, screen-time reminder, progress, reset | Next |
+| 4. Montessori activities | Sorting, matching, counting, patterns, odd one out, size ordering, sounds | |
+| 5. UKG | Puzzles, rhymes, addition and subtraction | |
+| 6. Rewards | Badges, celebrations, daily milestones | |
+| 7. Release | Recorded audio, artwork, app icon, device testing, signing, Play listing | |

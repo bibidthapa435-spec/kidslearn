@@ -1,0 +1,108 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/strings.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/menu_widgets.dart';
+import '../../content/data/catalog.dart';
+import '../../content/domain/learning_item.dart';
+import '../../content/domain/learning_level.dart';
+import '../../games/presentation/game_options.dart';
+import '../../learning/presentation/category_screen.dart';
+import '../../quiz/presentation/phonics_options.dart';
+import '../../tracing/presentation/drawing_options.dart';
+
+/// The tiles on Home, in the order they appear.
+enum HomeSection {
+  englishLetters,
+  nepaliLetters,
+  numbers,
+  shapesColors,
+  animalsBirds,
+  fruitsVegetables,
+  phonics,
+  drawing,
+  games,
+}
+
+extension HomeSectionDetails on HomeSection {
+  String label(Strings strings) => switch (this) {
+    HomeSection.englishLetters => strings.category(
+      LearningCategory.englishLetters,
+    ),
+    HomeSection.nepaliLetters => strings.category(
+      LearningCategory.nepaliLetters,
+    ),
+    HomeSection.numbers => strings.category(LearningCategory.numbers),
+    HomeSection.shapesColors => strings.shapesAndColors,
+    HomeSection.animalsBirds => strings.animalsAndBirds,
+    HomeSection.fruitsVegetables => strings.fruitsAndVegetables,
+    HomeSection.phonics => strings.phonics,
+    HomeSection.drawing => strings.drawing,
+    HomeSection.games => strings.games,
+  };
+
+  String get picture => switch (this) {
+    HomeSection.englishLetters => '🔤',
+    HomeSection.nepaliLetters => 'कख',
+    HomeSection.numbers => '🔢',
+    HomeSection.shapesColors => '🎨',
+    HomeSection.animalsBirds => '🐘',
+    HomeSection.fruitsVegetables => '🍎',
+    HomeSection.phonics => '👂',
+    HomeSection.drawing => '🖍️',
+    HomeSection.games => '🧩',
+  };
+
+  Color get color => switch (this) {
+    HomeSection.englishLetters => AppColors.category(
+      LearningCategory.englishLetters,
+    ),
+    HomeSection.nepaliLetters => AppColors.category(
+      LearningCategory.nepaliLetters,
+    ),
+    HomeSection.numbers => AppColors.category(LearningCategory.numbers),
+    HomeSection.shapesColors => AppColors.category(LearningCategory.colors),
+    HomeSection.animalsBirds => AppColors.category(LearningCategory.animals),
+    HomeSection.fruitsVegetables => AppColors.category(
+      LearningCategory.vegetables,
+    ),
+    HomeSection.phonics => AppColors.category(LearningCategory.words),
+    HomeSection.drawing => AppColors.category(LearningCategory.birds),
+    HomeSection.games => AppColors.category(LearningCategory.fruits),
+  };
+
+  List<LearningCategory> get _categories => switch (this) {
+    HomeSection.englishLetters => [LearningCategory.englishLetters],
+    HomeSection.nepaliLetters => [LearningCategory.nepaliLetters],
+    HomeSection.numbers => [LearningCategory.numbers],
+    HomeSection.shapesColors => [
+      LearningCategory.shapes,
+      LearningCategory.colors,
+    ],
+    HomeSection.animalsBirds => [
+      LearningCategory.animals,
+      LearningCategory.birds,
+    ],
+    HomeSection.fruitsVegetables => [
+      LearningCategory.fruits,
+      LearningCategory.vegetables,
+    ],
+    HomeSection.phonics || HomeSection.drawing || HomeSection.games => const [],
+  };
+
+  /// What this section offers a child at [level]. Empty hides the tile.
+  List<MenuOption> options(LearningLevel level, Strings strings) => [
+    if (this == HomeSection.phonics) ...phonicsOptions(level, strings),
+    if (this == HomeSection.drawing) ...drawingOptions(level, strings),
+    if (this == HomeSection.games) ...gameOptions(level, strings),
+    for (final category in _categories)
+      if (Catalog.setsFor(category, level).isNotEmpty)
+        MenuOption(
+          key: ValueKey(category),
+          label: strings.category(category),
+          picture: categoryPicture(category),
+          color: AppColors.category(category),
+          builder: (_) => categoryDestination(category, level),
+        ),
+  ];
+}
