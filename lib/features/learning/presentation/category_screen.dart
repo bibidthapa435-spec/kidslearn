@@ -96,7 +96,7 @@ class CategoryScreen extends ConsumerWidget {
                               padding: const EdgeInsets.all(12),
                               child: ItemVisualView(
                                 visual: first.visual,
-                                color: color,
+                                color: AppColors.candy(index),
                                 language: language,
                               ),
                             ),

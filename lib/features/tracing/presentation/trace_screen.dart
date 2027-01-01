@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/strings_provider.dart';
 import '../../../core/services/audio_service.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/finished_view.dart';
 import '../../../core/widgets/menu_widgets.dart';
@@ -208,7 +207,6 @@ class _TraceScreenState extends ConsumerState<TraceScreen> {
       ],
     );
     return Scaffold(
-      backgroundColor: Color.lerp(AppColors.paper, widget.color, 0.12),
       body: SafeArea(
         child: Column(
           children: [
@@ -250,13 +248,31 @@ class _GlyphPainter extends CustomPainter {
   final Rect? ink;
 
   @override
-  void paint(Canvas canvas, Size size) => paintGlyph(
-    canvas,
-    glyph,
-    Color.lerp(Colors.white, color, 0.25)!,
-    size.shortestSide,
-    ink: ink,
-  );
+  void paint(Canvas canvas, Size size) {
+    // A page from an exercise book.
+    final line = Paint()
+      ..color = const Color(0xFFCDE6F7)
+      ..strokeWidth = 2;
+    for (var i = 1; i < 12; i++) {
+      final y = size.height * i / 12;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+    }
+    final margin = size.width * 0.07;
+    canvas.drawLine(
+      Offset(margin, 0),
+      Offset(margin, size.height),
+      Paint()
+        ..color = const Color(0xFFF7B5B5)
+        ..strokeWidth = 2,
+    );
+    paintGlyph(
+      canvas,
+      glyph,
+      Color.lerp(Colors.white, color, 0.25)!,
+      size.shortestSide,
+      ink: ink,
+    );
+  }
 
   @override
   bool shouldRepaint(_GlyphPainter old) =>

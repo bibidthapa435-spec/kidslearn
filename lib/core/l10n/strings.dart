@@ -52,6 +52,8 @@ class Strings {
   String get todaysStars => _pick('आजका तारा', "Today's stars");
   String get playAll => _pick('सबै सुन', 'Listen to all');
   String get stopPlaying => _pick('रोक', 'Stop');
+  String get learnHeading => _pick('सिकौँ', 'Learn');
+  String get playHeading => _pick('खेलौँ', 'Play');
   String get newBadge => _pick('नयाँ ब्याज!', 'New badge!');
   String get badges => _pick('ब्याज', 'badges');
   String get greatJob => _pick('एकदम राम्रो!', 'Great job!');

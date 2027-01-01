@@ -21,14 +21,36 @@ class WelcomeScreen extends ConsumerWidget {
     final strings = ref.watch(stringsProvider);
     return ScrollingPage(
       children: [
-        const EmojiPicture('🐼', size: 200),
+        ExcludeSemantics(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.58,
+              ),
+              child: AspectRatio(
+                aspectRatio: 852 / 1386,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(color: Colors.white, width: 5),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset(
+                    'assets/images/welcome.webp',
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         const SizedBox(height: 16),
         Text(
           strings.appName,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineMedium,
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: 20),
         BigButton(
           label: strings.start,
           icon: Icons.play_arrow_rounded,

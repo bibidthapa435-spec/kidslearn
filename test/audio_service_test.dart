@@ -58,6 +58,38 @@ void main() {
       audio.dispose();
     });
 
+    testWidgets('music waits for the welcome tune', (tester) async {
+      change(const AppSettings(musicOn: true));
+      audio.welcome();
+      expect(out.effects, [SoundEffect.welcome]);
+      expect(out.musicLog.last, isNull);
+      await tester.pump(const Duration(seconds: 2));
+      expect(out.musicLog.last, isNotNull);
+      audio.dispose();
+    });
+
+    testWidgets('a browser hears the welcome at the first touch', (
+      tester,
+    ) async {
+      audio.welcome(afterTouch: true);
+      expect(out.effects, isEmpty);
+      audio
+        ..tap()
+        ..tap();
+      expect(out.effects, [SoundEffect.welcome, SoundEffect.tap]);
+      audio.dispose();
+    });
+
+    testWidgets('a muted app opens in silence', (tester) async {
+      change(const AppSettings(soundOn: false));
+      audio
+        ..welcome()
+        ..boing();
+      expect(out.effects, isEmpty);
+      expect(out.musicLog.nonNulls, isEmpty);
+      audio.dispose();
+    });
+
     testWidgets('only the newest waiting word is said', (tester) async {
       audio.wrong();
       audio.speak('One', AppLanguage.english);

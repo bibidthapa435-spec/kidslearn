@@ -104,6 +104,21 @@ void main() {
     });
   }
 
+  testWidgets('the friend on Home says hello and dances', (tester) async {
+    final app = Harness(child: _child(LearningLevel.nursery));
+    await tester.pumpWidget(app.wrap(const SanoSathiApp()));
+    await tester.pumpAndSettle();
+    await tapOn(tester, find.byKey(const ValueKey('helloFriend')));
+    expect(find.byType(DancingFriend), findsOneWidget);
+    expect(
+      app.audio.heard,
+      containsAllInOrder([
+        SoundEffect.boing,
+        '${const Strings(AppLanguage.nepali).hello}!',
+      ]),
+    );
+  });
+
   testWidgets('finishing is praised aloud after the star', (tester) async {
     final app = Harness(child: _child(LearningLevel.nursery));
     await tester.pumpWidget(

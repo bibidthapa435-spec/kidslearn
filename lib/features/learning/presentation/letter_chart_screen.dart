@@ -40,6 +40,10 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
   bool _playing = false;
   int _run = 0;
 
+  Color _colorOf(LearningItem item) => AppColors.candy(
+    _sections.expand((section) => section.$2).toList().indexOf(item),
+  );
+
   bool get _nepali => widget.category == LearningCategory.nepaliLetters;
 
   @override
@@ -153,10 +157,10 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
                       flex: 2,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                        child: _preview(color),
+                        child: _preview(_colorOf(_item)),
                       ),
                     ),
-                    Expanded(flex: 3, child: _letters(color)),
+                    Expanded(flex: 3, child: _letters()),
                   ],
                 ),
               ),
@@ -218,7 +222,7 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
     );
   }
 
-  Widget _letters(Color color) => CustomScrollView(
+  Widget _letters() => CustomScrollView(
     // Every tile is kept ready, so that playing can scroll to it.
     scrollCacheExtent: const ScrollCacheExtent.pixels(4000),
     slivers: [
@@ -239,7 +243,7 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
               crossAxisSpacing: 10,
             ),
             itemCount: items.length,
-            itemBuilder: (_, i) => _tile(items[i], color),
+            itemBuilder: (_, i) => _tile(items[i], _colorOf(items[i])),
           ),
         ),
       ],
@@ -260,6 +264,7 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
         child: EmojiPicture(
           _letterOf(item),
           color: chosen ? Colors.white : color,
+          sticker: !chosen,
         ),
       ),
     );

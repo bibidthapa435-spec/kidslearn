@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/activities/domain/montessori_activity.dart';
@@ -9,6 +11,36 @@ abstract final class AppColors {
   static const ink = Color(0xFF3A2E39);
   static const primary = Color(0xFFC94A22);
   static const star = Color(0xFFF2A900);
+
+  /// Cheerful colours taken in turn, so that neighbours never match.
+  static const _candy = [
+    Color(0xFFE5404A),
+    Color(0xFFD96A00),
+    Color(0xFF2B9655),
+    Color(0xFF2F7DE1),
+    Color(0xFF9B4FD0),
+    Color(0xFFD6337C),
+  ];
+  static Color candy(int index) => _candy[index % _candy.length];
+
+  /// The lower edge that makes cards look like chunky blocks.
+  static Color edgeOf(Color color) => color.computeLuminance() > 0.6
+      ? Color.lerp(color, const Color(0xFF4F8DB8), 0.45)!
+      : Color.lerp(color, Colors.black, 0.3)!;
+
+  /// A dark rim and soft shadow that turn plain letters into sticker letters.
+  static List<Shadow> stickerRim(Color color) => [
+    for (var i = 0; i < 12; i++)
+      Shadow(color: edgeOf(color), offset: Offset.fromDirection(i * pi / 6, 4)),
+    const Shadow(color: Color(0x33000000), offset: Offset(0, 9), blurRadius: 4),
+  ];
+
+  /// A colour lit gently from the top, dark enough at the foot for white text.
+  static LinearGradient glossy(Color color) => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color.lerp(color, Colors.white, 0.22)!, color],
+  );
 
   /// One colour per subject, used wherever that subject appears.
   static Color category(LearningCategory category) => switch (category) {
@@ -41,7 +73,8 @@ ThemeData buildAppTheme() {
       surface: AppColors.paper,
       onSurface: AppColors.ink,
     ),
-    scaffoldBackgroundColor: AppColors.paper,
+    // The page transition paints the [Scenery] behind each screen.
+    scaffoldBackgroundColor: Colors.transparent,
     pageTransitionsTheme: PageTransitionsTheme(
       builders: {
         for (final platform in TargetPlatform.values)

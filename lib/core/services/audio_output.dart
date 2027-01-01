@@ -14,7 +14,9 @@ enum SoundEffect {
   wrong(Duration(milliseconds: 400)),
   star(Duration(milliseconds: 700)),
   badge(Duration(milliseconds: 1400)),
-  finish(Duration(milliseconds: 1200));
+  finish(Duration(milliseconds: 1200)),
+  boing(Duration(milliseconds: 600)),
+  welcome(Duration(milliseconds: 1900));
 
   const SoundEffect(this.length);
 

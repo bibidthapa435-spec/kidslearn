@@ -82,7 +82,12 @@ class PlayNextCard extends ConsumerWidget {
         height: 124,
         child: TapCard(
           key: const ValueKey('playNext'),
-          color: const Color(0xFFFFE9A8),
+          color: const Color(0xFFFFDF80),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFF3C4), Color(0xFFFFDF80)],
+          ),
           onTap: () => _open(context, next, strings),
           child: Row(
             children: [

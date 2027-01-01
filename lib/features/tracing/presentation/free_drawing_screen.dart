@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/strings_provider.dart';
+import '../../../core/services/audio_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/menu_widgets.dart';
@@ -52,7 +53,10 @@ class _FreeDrawingScreenState extends ConsumerState<FreeDrawingScreen> {
             label: nepali ? item.nepali : item.english,
             color: _colorOf(item),
             selected: _color == _colorOf(item),
-            onTap: () => setState(() => _color = _colorOf(item)),
+            onTap: () {
+              ref.read(audioServiceProvider).tap();
+              setState(() => _color = _colorOf(item));
+            },
           ),
         RoundButton(
           label: strings.eraser,

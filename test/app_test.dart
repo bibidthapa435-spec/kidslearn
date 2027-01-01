@@ -9,6 +9,7 @@ import 'package:sano_sathi/features/content/domain/learning_level.dart';
 import 'package:sano_sathi/features/home/presentation/home_screen.dart';
 import 'package:sano_sathi/features/home/presentation/home_sections.dart';
 import 'package:sano_sathi/features/learning/presentation/card_set_screen.dart';
+import 'package:sano_sathi/features/onboarding/presentation/splash_screen.dart';
 import 'package:sano_sathi/features/profile/domain/child_profile.dart';
 import 'package:sano_sathi/features/settings/domain/app_settings.dart';
 
@@ -62,9 +63,12 @@ void main() {
           profile: app.profile,
           progress: app.progress,
         ),
+        audio: app.audio,
       ),
     );
-    expect(find.text('Sano Sathi'), findsOneWidget);
+    await tester.pump();
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(app.audio.effects, [SoundEffect.welcome]);
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.text('सुरु गरौँ'), findsOneWidget);
   });

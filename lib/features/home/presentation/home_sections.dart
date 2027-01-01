@@ -32,6 +32,9 @@ enum HomeSection {
 }
 
 extension HomeSectionDetails on HomeSection {
+  /// Picture cards come under "Learn", and everything to do under "Play".
+  bool get isLearning => _categories.isNotEmpty;
+
   /// Set for the Montessori tiles.
   ActivityGroup? get _group => switch (this) {
     HomeSection.sorting => ActivityGroup.sorting,

@@ -56,11 +56,11 @@ void main() {
           expect(options, isNotEmpty, reason: section.name);
           for (final option in options) {
             await home();
-            await tester.scrollUntilVisible(
-              find.byKey(ValueKey(section)),
-              -150,
-              scrollable: find.byType(Scrollable).first,
-            );
+            tester
+                .state<ScrollableState>(find.byType(Scrollable).first)
+                .position
+                .jumpTo(0);
+            await tester.pumpAndSettle();
             await open(ValueKey(section));
             if (options.length > 1) await open(option.key);
 

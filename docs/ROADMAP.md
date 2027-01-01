@@ -34,6 +34,7 @@ A phase is finished only when `flutter analyze` is clean, all tests pass, and it
 | 5. Montessori activities | Sorting, matching, patterns, puzzles, maths (counting, adding, taking away, comparing), by class | Done in code; not yet tried on an Android phone |
 | 6. Sound and voice | Sound effects, music, voice choice, volumes, star badges | Done in code; not yet heard on an Android phone |
 | 6b. Livelier learning | Young voice, praise, confetti, Play next, letter charts with play-along | Done in code; not yet tried on an Android phone |
+| 6c. New look | Loading picture with a moving bar, Himalaya scenery, chunky cards, colourful letters, exercise-book tracing | Done in code; not yet tried on an Android phone |
 | 7. More learning | Rhymes, odd one out, size ordering, sounds | Next |
 | 8. Rewards | A badge collection screen, daily milestones | |
 | 9. Release | Recorded audio, artwork, app icon, device testing, signing, Play listing | |

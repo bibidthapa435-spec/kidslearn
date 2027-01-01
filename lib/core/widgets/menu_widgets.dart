@@ -32,14 +32,30 @@ class MenuTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TapCard(
     color: color,
+    gradient: AppColors.glossy(color),
     onTap: onTap,
     child: Column(
       children: [
         Expanded(
           child: Stack(
             children: [
+              // A soft bubble lifts the picture off the tile.
               Positioned.fill(
-                child: EmojiPicture(picture, color: Colors.white),
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: EmojiPicture(picture, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
               ),
               if (done)
                 const Positioned(

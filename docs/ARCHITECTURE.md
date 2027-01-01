@@ -86,6 +86,8 @@ Screens only call `AudioService`. It reads the settings and gives each sound its
 
 `DeviceAudioOutput` picks an installed voice that works offline: one that speaks the language, then the youngest-sounding (`VoiceStyle`: child, woman, man), then the clearest. Each is raised in pitch to sound like a young friend. Phones do not say who a voice sounds like, so known names are used. Our players do not take Android's audio focus, because one would then silence another. Tests use `FakeAudio`, which records what was heard.
 
+The sounds are cartoon pops, boings and slide whistles made by `tool/make_sounds.dart`. The welcome tune plays with the loading picture, or at the first touch in a browser, which allows no sound before that.
+
 "Play next" on Home uses `nextActivity`: new, from the child's class, and a different subject from the last one.
 
 Badges (`star_badge.dart`) are worked out from the star count, so nothing extra is saved.

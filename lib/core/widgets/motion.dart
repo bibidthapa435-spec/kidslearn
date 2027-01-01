@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'scenery.dart';
+
 /// Fades and lifts a tile into place. Later tiles start a little later.
 class Entrance extends StatelessWidget {
   const Entrance({super.key, required this.index, required this.child});
@@ -40,12 +42,21 @@ class FadePageTransitions extends PageTransitionsBuilder {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => MediaQuery.disableAnimationsOf(context)
-      ? child
-      : FadeTransition(
-          opacity: CurveTween(curve: Curves.easeOut).animate(animation),
-          child: child,
-        );
+  ) {
+    final page = Stack(
+      fit: StackFit.expand,
+      children: [
+        const RepaintBoundary(child: CustomPaint(painter: Scenery())),
+        child,
+      ],
+    );
+    return MediaQuery.disableAnimationsOf(context)
+        ? page
+        : FadeTransition(
+            opacity: CurveTween(curve: Curves.easeOut).animate(animation),
+            child: page,
+          );
+  }
 }
 
 /// A gentle shake that says "not that one" without any penalty.

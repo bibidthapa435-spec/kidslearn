@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,6 +54,7 @@ class AudioService {
   bool _talking = false;
   Timer? _quiet;
   int _speech = 0;
+  bool _welcomeWaiting = false;
 
   /// What the music was last asked to do.
   double? _musicVolume;
@@ -128,7 +130,28 @@ class AudioService {
     });
   }
 
+  /// The opening tune. [afterTouch] keeps it for the first touch, because a
+  /// browser allows no sound before that.
+  void welcome({bool afterTouch = kIsWeb}) {
+    if (afterTouch) {
+      _welcomeWaiting = true;
+      return;
+    }
+    if (!_play(SoundEffect.welcome)) return;
+    // The music waits until the tune has ended.
+    _talking = true;
+    _updateMusic();
+    _quietAfter(SoundEffect.welcome.length);
+  }
+
+  /// The child's friend jumps.
+  void boing() => _play(SoundEffect.boing);
+
   void tap() {
+    if (_welcomeWaiting) {
+      _welcomeWaiting = false;
+      return welcome(afterTouch: false);
+    }
     _play(SoundEffect.tap);
     // A browser allows music only after the first touch.
     _updateMusic();
@@ -158,11 +181,12 @@ class AudioService {
     }
   }
 
-  void _play(SoundEffect effect) {
+  /// False when the settings or the moment do not allow it.
+  bool _play(SoundEffect effect) {
     final volume = _settings().effectsVolume * _effectGain;
-    if (!_mayPlay || volume == 0) return;
+    if (!_mayPlay || volume == 0) return false;
     _guard(() => _output.play(effect, volume));
-    if (effect.length == Duration.zero) return;
+    if (effect.length == Duration.zero) return true;
     _chime?.cancel();
     _next = null;
     _chime = Timer(effect.length, () {
@@ -170,6 +194,7 @@ class AudioService {
       _next = null;
       next?.call();
     });
+    return true;
   }
 
   /// Ends speech and effects, and anything waiting its turn.

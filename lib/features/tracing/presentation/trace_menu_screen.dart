@@ -63,7 +63,11 @@ class TraceMenuScreen extends ConsumerWidget {
                       child: Stack(
                         children: [
                           Positioned.fill(
-                            child: EmojiPicture(glyph, color: color),
+                            child: EmojiPicture(
+                              glyph,
+                              color: AppColors.candy(index),
+                              sticker: true,
+                            ),
                           ),
                           if (done)
                             const Positioned(

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/services/audio_output.dart';
 import '../core/services/audio_service.dart';
 import '../core/storage/app_storage.dart';
 import '../core/theme/app_theme.dart';
@@ -14,16 +15,24 @@ import '../features/settings/presentation/settings_notifier.dart';
 
 /// Shows the splash until storage is ready, then the app itself.
 class SanoSathiBoot extends StatefulWidget {
-  const SanoSathiBoot({super.key, this.openStorage = AppStorage.open});
+  const SanoSathiBoot({
+    super.key,
+    this.openStorage = AppStorage.open,
+    this.audio,
+  });
 
   final Future<AppStorage> Function() openStorage;
+
+  /// Replaces the phone's own sound in tests.
+  final AudioOutput? audio;
 
   @override
   State<SanoSathiBoot> createState() => _SanoSathiBootState();
 }
 
 class _SanoSathiBootState extends State<SanoSathiBoot> {
-  AppStorage? _storage;
+  ProviderContainer? _container;
+  bool _splashOver = false;
 
   @override
   void initState() {
@@ -31,32 +40,42 @@ class _SanoSathiBootState extends State<SanoSathiBoot> {
     _open();
   }
 
-  Future<void> _open() async {
-    final storage = widget.openStorage();
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    final ready = await storage;
-    if (mounted) setState(() => _storage = ready);
+  @override
+  void dispose() {
+    _container?.dispose();
+    super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final storage = _storage;
-    if (storage == null) {
-      return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        home: const SplashScreen(),
-      );
-    }
-    return ProviderScope(
+  Future<void> _open() async {
+    final splash = Future<void>.delayed(SplashScreen.time);
+    final storage = await widget.openStorage();
+    if (!mounted) return;
+    final container = _container = ProviderContainer(
       overrides: [
         settingsRepositoryProvider.overrideWithValue(storage.settings),
         profileRepositoryProvider.overrideWithValue(storage.profile),
         progressRepositoryProvider.overrideWithValue(storage.progress),
+        if (widget.audio case final audio?)
+          audioOutputProvider.overrideWithValue(audio),
       ],
-      child: const SanoSathiApp(),
     );
+    // Only now is it known whether a parent has turned the sound off.
+    container.read(audioServiceProvider).welcome();
+    await splash;
+    if (mounted) setState(() => _splashOver = true);
   }
+
+  @override
+  Widget build(BuildContext context) => _splashOver
+      ? UncontrolledProviderScope(
+          container: _container!,
+          child: const SanoSathiApp(),
+        )
+      : MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(),
+          home: const SplashScreen(),
+        );
 }
 
 class SanoSathiApp extends ConsumerWidget {

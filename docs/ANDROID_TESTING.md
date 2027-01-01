@@ -73,6 +73,9 @@ Phone and Android version: ____________  Date: ____________
       badge (at 5, 15, 30, 60, 100 and 200 stars).
 - [ ] Both voices sound young and friendly, not like a man. If not, note the
       phone model: ______
+- [ ] The loading picture appears without a white flash, and its bar fills.
+- [ ] The welcome tune plays with the loading picture, and is silent when muted.
+- [ ] The cartoon sounds are fun, not too loud, and the music is not tiring.
 - [ ] "Play next" opens an activity, and a star fills after finishing it.
 - [ ] The letter charts play by themselves, in order, until touched.
 - [ ] The chime ends before the voice begins.

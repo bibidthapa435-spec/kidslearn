@@ -77,6 +77,12 @@ class _CardSetScreenState extends ConsumerState<CardSetScreen> {
     if (_finished) return FinishedView(onAgain: _restart);
     final strings = ref.watch(stringsProvider);
     final color = AppColors.category(widget.set.category);
+    // Each letter or number has a colour of its own. Shapes keep one, so that
+    // only the shape changes.
+    final pictureColor = switch (_item.visual) {
+      LetterVisual() || NumberVisual() => AppColors.candy(_index),
+      _ => color,
+    };
     final main = _mainLanguage;
     final instant = MediaQuery.disableAnimationsOf(context);
 
@@ -96,7 +102,7 @@ class _CardSetScreenState extends ConsumerState<CardSetScreen> {
           key: ValueKey(_item.id),
           child: ItemVisualView(
             visual: _item.visual,
-            color: color,
+            color: pictureColor,
             language: main,
           ),
         ),
@@ -142,7 +148,6 @@ class _CardSetScreenState extends ConsumerState<CardSetScreen> {
     );
 
     return Scaffold(
-      backgroundColor: Color.lerp(AppColors.paper, color, 0.12),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),

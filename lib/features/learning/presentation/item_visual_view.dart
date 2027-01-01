@@ -92,6 +92,7 @@ class _Symbol extends StatelessWidget {
         height: 1.3,
         fontWeight: FontWeight.w800,
         color: color,
+        shadows: AppColors.stickerRim(color),
       ),
     ),
   );
