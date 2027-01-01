@@ -28,6 +28,6 @@ flutter test
 
 Add `-d chrome` to `flutter run` for a quick look without a phone.
 
-## Sound effects
+## Sounds and music
 
 `dart run tool/make_sounds.dart` regenerates `assets/sounds/`.

@@ -6,18 +6,16 @@ import '../../../core/widgets/menu_widgets.dart';
 import '../../content/data/catalog.dart';
 import '../../content/domain/learning_item.dart';
 import '../../content/domain/learning_level.dart';
+import '../domain/trace_items.dart';
 import 'free_drawing_screen.dart';
 import 'trace_menu_screen.dart';
 
-/// Younger children trace 1 to 10. Two and three digits wait until UKG.
-List<LearningItem> traceItems(LearningCategory category, LearningLevel level) {
-  final items = [
-    for (final set in Catalog.setsFor(category, level)) ...set.items,
-  ];
-  return category == LearningCategory.numbers && level != LearningLevel.ukg
-      ? items.take(10).toList()
-      : items;
-}
+/// The letters or numbers a child at [level] can trace.
+List<LearningItem> traceItems(LearningCategory category, LearningLevel level) =>
+    [
+      for (final set in Catalog.setsFor(category, level))
+        if (level.includes(traceLevelOf(set))) ...set.items,
+    ];
 
 List<MenuOption> drawingOptions(LearningLevel level, Strings strings) => [
   MenuOption(

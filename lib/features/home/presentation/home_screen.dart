@@ -2,14 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/strings_provider.dart';
-import '../../../core/services/app_audio.dart';
+import '../../../core/services/audio_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/hold_to_open.dart';
 import '../../../core/widgets/menu_widgets.dart';
 import '../../../core/widgets/motion.dart';
 import '../../onboarding/presentation/onboarding_screens.dart';
+import '../../parent/presentation/parent_gate_screen.dart';
 import '../../profile/domain/child_profile.dart';
+import '../../progress/domain/star_badge.dart';
 import '../../progress/presentation/progress_notifier.dart';
 import '../../settings/presentation/settings_notifier.dart';
 import 'home_sections.dart';
@@ -25,6 +27,7 @@ class HomeScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
     final stars = ref.watch(progressProvider.select((p) => p.stars));
+    final badges = StarBadge.earnedWith(stars);
     final sections = [
       for (final section in HomeSection.values)
         if (section.options(profile.level, strings) case final options
@@ -60,12 +63,21 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const Spacer(),
                       RoundButton(
+                        label: strings.parentArea,
+                        icon: Icons.supervisor_account_rounded,
+                        onPressed: () => openScreen(
+                          context,
+                          (_) => const ParentGateScreen(),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      RoundButton(
                         label: strings.switchLanguage,
                         icon: Icons.translate_rounded,
                         onPressed: () =>
                             notifier.setLanguage(settings.language.other),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 8),
                       RoundButton(
                         label: settings.soundOn
                             ? strings.muteSound
@@ -81,7 +93,8 @@ class HomeScreen extends ConsumerWidget {
                   Text(greeting, style: text.headlineMedium),
                   const SizedBox(height: 4),
                   Semantics(
-                    label: '$stars ${strings.stars}',
+                    label:
+                        '$stars ${strings.stars}, ${badges.length} ${strings.badges}',
                     excludeSemantics: true,
                     child: Row(
                       children: [
@@ -92,6 +105,21 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 4),
                         Text('$stars', style: text.titleLarge),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: SizedBox(
+                            height: 36,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                children: [
+                                  for (final badge in badges)
+                                    EmojiPicture(badge.picture, size: 34),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -119,7 +147,7 @@ class HomeScreen extends ConsumerWidget {
                           return openScreen(context, options.single.builder);
                         }
                         ref
-                            .read(appAudioProvider)
+                            .read(audioServiceProvider)
                             .speak(section.label(strings), settings.language);
                         openScreen(
                           context,

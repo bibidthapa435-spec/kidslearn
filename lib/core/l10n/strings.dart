@@ -1,3 +1,4 @@
+import '../../features/activities/domain/montessori_activity.dart';
 import '../../features/content/domain/learning_item.dart';
 import '../../features/content/domain/learning_level.dart';
 import '../../features/settings/domain/app_settings.dart';
@@ -38,6 +39,8 @@ class Strings {
   String get years => _pick('वर्ष', 'years');
   String get hello => _pick('नमस्ते', 'Hello');
   String get stars => _pick('तारा', 'stars');
+  String get newBadge => _pick('नयाँ ब्याज!', 'New badge!');
+  String get badges => _pick('ब्याज', 'badges');
   String get greatJob => _pick('एकदम राम्रो!', 'Great job!');
   String get again => _pick('फेरि', 'Again');
   String get done => _pick('सकियो', 'Done');
@@ -48,6 +51,11 @@ class Strings {
   String noVoice(AppLanguage voice) => voice == AppLanguage.nepali
       ? _pick('यो फोनमा नेपाली आवाज छैन', 'This phone has no Nepali voice')
       : _pick('यो फोनमा अंग्रेजी आवाज छैन', 'This phone has no English voice');
+  String get parentArea => _pick('अभिभावक', 'Parents');
+  String get breakTime =>
+      _pick('अब एकछिन आराम गरौँ!', 'Time for a little rest!');
+  String get holdToContinue =>
+      _pick('अभिभावक: ३ सेकेन्ड थिच्नुहोस्', 'Parents: hold for 3 seconds');
   String get switchLanguage => _pick('English', 'नेपाली');
 
   String level(LearningLevel level) => switch (level) {
@@ -73,5 +81,39 @@ class Strings {
     LearningCategory.fruits => _pick('फलफूल', 'Fruits'),
     LearningCategory.vegetables => _pick('तरकारी', 'Vegetables'),
     LearningCategory.words => _pick('शब्द', 'Words'),
+  };
+
+  String group(ActivityGroup group) => switch (group) {
+    ActivityGroup.sorting => _pick('छुट्याऊ', 'Sorting'),
+    ActivityGroup.matching => _pick('मिलाऊ', 'Matching'),
+    ActivityGroup.patterns => _pick('ढाँचा', 'Patterns'),
+    ActivityGroup.puzzles => _pick('पजल', 'Puzzles'),
+    ActivityGroup.maths => _pick('गणित', 'Maths'),
+  };
+
+  String montessori(MontessoriActivity activity) => switch (activity) {
+    MontessoriActivity.sortColor ||
+    MontessoriActivity.patternColor => category(LearningCategory.colors),
+    MontessoriActivity.sortShape ||
+    MontessoriActivity.patternShape ||
+    MontessoriActivity.puzzleShape => category(LearningCategory.shapes),
+    MontessoriActivity.sortSize => _pick('ठूलो र सानो', 'Big & Small'),
+    MontessoriActivity.sortKind => _pick('समूह', 'Groups'),
+    MontessoriActivity.matchSame => _pick('उस्तै', 'Same'),
+    MontessoriActivity.matchShadow => _pick('छाया', 'Shadows'),
+    MontessoriActivity.matchHome => _pick('जनावरको घर', 'Animal Homes'),
+    MontessoriActivity.matchEnglish => category(
+      LearningCategory.englishLetters,
+    ),
+    MontessoriActivity.matchNepali => category(LearningCategory.nepaliLetters),
+    MontessoriActivity.matchQuantity => _pick('कति वटा', 'How Many'),
+    MontessoriActivity.patternObject => category(LearningCategory.fruits),
+    MontessoriActivity.puzzlePicture => _pick('चित्र', 'Pictures'),
+    MontessoriActivity.puzzleAnimal => category(LearningCategory.animals),
+    MontessoriActivity.mathsCount => _pick('गन', 'Counting'),
+    MontessoriActivity.mathsNumber => _pick('अङ्क खोज', 'Find Numbers'),
+    MontessoriActivity.mathsAdd => _pick('जोड', 'Adding'),
+    MontessoriActivity.mathsSubtract => _pick('घटाऊ', 'Taking Away'),
+    MontessoriActivity.mathsCompare => _pick('बढी र कम', 'More or Less'),
   };
 }

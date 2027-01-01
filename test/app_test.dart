@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sano_sathi/app/app.dart';
-import 'package:sano_sathi/core/services/app_audio.dart';
+import 'package:sano_sathi/core/services/audio_output.dart';
 import 'package:sano_sathi/core/storage/app_storage.dart';
 import 'package:sano_sathi/features/content/data/catalog.dart';
 import 'package:sano_sathi/features/content/domain/learning_item.dart';
@@ -83,7 +83,7 @@ void main() {
     expect(app.progress.value.completions, {'numbers_1': 1});
     expect(app.audio.spoken.first, ('One', AppLanguage.english));
     expect(app.audio.spoken, contains(('Ten', AppLanguage.english)));
-    expect(app.audio.effects, contains(SoundEffect.success));
+    expect(app.audio.effects, contains(SoundEffect.finish));
   });
 
   for (final (name, size, scale) in [

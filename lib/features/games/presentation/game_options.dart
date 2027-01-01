@@ -6,6 +6,7 @@ import '../../../core/widgets/menu_widgets.dart';
 import '../../content/data/catalog.dart';
 import '../../content/domain/learning_item.dart';
 import '../../content/domain/learning_level.dart';
+import '../../progress/domain/activity.dart';
 import '../../quiz/domain/quiz.dart';
 import '../../quiz/presentation/quiz_screen.dart';
 import '../domain/memory_game.dart';
@@ -20,12 +21,12 @@ List<MenuOption> gameOptions(LearningLevel level, Strings strings) {
   final memoryColor = AppColors.category(LearningCategory.colors);
   return [
     MenuOption(
-      key: const ValueKey('game_find'),
+      key: const ValueKey(ActivityIds.findIt),
       label: strings.findIt,
       picture: '🔍',
       color: findColor,
       builder: (_) => QuizScreen(
-        progressId: 'game_find',
+        progressId: ActivityIds.findIt,
         title: strings.findIt,
         color: findColor,
         pools: [
@@ -45,7 +46,7 @@ List<MenuOption> gameOptions(LearningLevel level, Strings strings) {
       ),
     ),
     MenuOption(
-      key: const ValueKey('game_memory'),
+      key: const ValueKey(ActivityIds.memoryMatch),
       label: strings.memoryMatch,
       picture: '🃏',
       color: memoryColor,

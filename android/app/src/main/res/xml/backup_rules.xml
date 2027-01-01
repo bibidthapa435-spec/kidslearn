@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 9 to 11. Naming one file to include leaves out everything else, so
      the child's profile and progress (Hive, in app_flutter) never leave the
-     phone. Only the language and sound settings are backed up. -->
+     phone. Only the app settings (sound, language, goals) are backed up. -->
 <full-backup-content>
     <include
         domain="file"

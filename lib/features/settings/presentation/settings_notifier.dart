@@ -21,6 +21,32 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> toggleSound() =>
       _update(state.copyWith(soundOn: !state.soundOn));
 
+  Future<void> setSound({
+    bool? soundOn,
+    bool? voiceOn,
+    bool? slowVoice,
+    bool? musicOn,
+    double? voiceVolume,
+    double? effectsVolume,
+    double? musicVolume,
+  }) => _update(
+    state.copyWith(
+      soundOn: soundOn,
+      voiceOn: voiceOn,
+      slowVoice: slowVoice,
+      musicOn: musicOn,
+      voiceVolume: voiceVolume,
+      effectsVolume: effectsVolume,
+      musicVolume: musicVolume,
+    ),
+  );
+
+  Future<void> setDailyGoal(int goal) =>
+      _update(state.copyWith(dailyGoal: goal));
+
+  Future<void> setBreakMinutes(int minutes) =>
+      _update(state.copyWith(breakMinutes: minutes));
+
   Future<void> _update(AppSettings next) {
     state = next;
     return saveSafely(() => ref.read(settingsRepositoryProvider).save(next));

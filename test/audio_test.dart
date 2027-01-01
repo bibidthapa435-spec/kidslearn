@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sano_sathi/app/app.dart';
-import 'package:sano_sathi/core/services/app_audio.dart';
+import 'package:sano_sathi/core/services/audio_output.dart';
 import 'package:sano_sathi/features/content/domain/learning_level.dart';
 import 'package:sano_sathi/features/home/presentation/home_sections.dart';
 import 'package:sano_sathi/features/profile/domain/child_profile.dart';
@@ -18,7 +18,7 @@ const _child = ChildProfile(
 
 /// Stands in for the phone's speech engine, which answers after a delay.
 class _Engine {
-  _Engine(this.voices) {
+  _Engine(this.voices, {this.installed}) {
     for (final name in [
       'xyz.luan/audioplayers',
       'xyz.luan/audioplayers.global',
@@ -33,6 +33,10 @@ class _Engine {
     ) async {
       await Future<void>.delayed(const Duration(milliseconds: 5));
       switch (call.method) {
+        case 'getVoices':
+          return installed;
+        case 'setVoice':
+          chosen = (call.arguments as Map)['name'] as String;
         case 'isLanguageAvailable':
           return voices.contains(call.arguments);
         case 'setLanguage':
@@ -40,12 +44,26 @@ class _Engine {
         case 'speak':
           final said = call.arguments;
           spoken.add((said is Map ? said['text'] as String : '$said', _voice));
+          if (finishes) finishWord();
       }
       return 1;
     });
   }
 
   final Set<String> voices;
+
+  /// What the phone lists in detail, when it can.
+  final List<Map<String, String>>? installed;
+  String? chosen;
+  bool finishes = true;
+
+  void finishWord() => _messenger.handlePlatformMessage(
+    'flutter_tts',
+    const StandardMethodCodec().encodeMethodCall(
+      const MethodCall('speak.onComplete'),
+    ),
+    (_) {},
+  );
   final spoken = <(String, String)>[];
   String _voice = '';
 
@@ -80,24 +98,65 @@ void main() {
     test('Nepali falls back to a Hindi voice, then to silence', () async {
       var engine = _Engine({'hi-IN'});
       var output = DeviceAudioOutput();
-      expect(await output.canSpeak(AppLanguage.nepali), isTrue);
+      expect(await output.findVoice(AppLanguage.nepali), VoiceMatch.similar);
       await output.speak('स्याउ', AppLanguage.nepali);
       expect(engine.spoken, [('स्याउ', 'hi-IN')]);
 
       engine = _Engine({'en-IN'});
       output = DeviceAudioOutput();
-      expect(await output.canSpeak(AppLanguage.nepali), isFalse);
+      expect(await output.findVoice(AppLanguage.nepali), VoiceMatch.none);
       await output.speak('स्याउ', AppLanguage.nepali);
       expect(engine.spoken, isEmpty);
+    });
+
+    test('the clearest voice that works offline is chosen', () async {
+      Map<String, String> voice(
+        String name,
+        String quality, {
+        String online = '0',
+        String features = '',
+      }) => {
+        'name': name,
+        'locale': 'ne-NP',
+        'quality': quality,
+        'network_required': online,
+        'features': features,
+      };
+      final engine = _Engine(
+        {'ne-NP'},
+        installed: [
+          voice('online', 'very high', online: '1'),
+          voice('missing', 'very high', features: 'a\tnotInstalled'),
+          voice('plain', 'normal'),
+          voice('clear', 'high'),
+        ],
+      );
+      final output = DeviceAudioOutput();
+      expect(await output.findVoice(AppLanguage.nepali), VoiceMatch.own);
+      await output.speak('स्याउ', AppLanguage.nepali);
+      expect(engine.chosen, 'clear');
+    });
+
+    test('speaking lasts until the phone has finished the word', () async {
+      final engine = _Engine({'en-IN'})..finishes = false;
+      var done = false;
+      final word = DeviceAudioOutput()
+          .speak('Apple', AppLanguage.english)
+          .then((_) => done = true);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect((engine.spoken.length, done), (1, false));
+      engine.finishWord();
+      await word;
+      expect(done, isTrue);
     });
   });
 
   test('voices that load late are not reported as missing', () async {
     final engine = _Engine({});
-    final check = DeviceAudioOutput().canSpeak(AppLanguage.english);
+    final check = DeviceAudioOutput().findVoice(AppLanguage.english);
     await Future<void>.delayed(const Duration(milliseconds: 300));
     engine.voices.add('en-GB');
-    expect(await check, isTrue);
+    expect(await check, VoiceMatch.own);
   });
 
   testWidgets('leaving the app stops speech until it returns', (tester) async {

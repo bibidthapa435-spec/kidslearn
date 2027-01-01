@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/strings_provider.dart';
-import '../../../core/services/app_audio.dart';
+import '../../../core/services/audio_service.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/finished_view.dart';
 import '../../../core/widgets/menu_widgets.dart';
 import '../../content/domain/learning_item.dart';
 import '../../learning/presentation/item_visual_view.dart';
+import '../../progress/domain/activity.dart';
 import '../../progress/presentation/progress_notifier.dart';
 import '../../quiz/presentation/quiz_screen.dart';
 import '../../settings/domain/app_settings.dart';
@@ -34,7 +35,7 @@ class MemoryScreen extends ConsumerStatefulWidget {
 
 class _MemoryScreenState extends ConsumerState<MemoryScreen> {
   // Read in initState: dispose is too late to use ref for the first time.
-  late final AppAudio _audio;
+  late final AudioService _audio;
   late MemoryGame _game = _newGame();
   bool _finished = false;
   Timer? _pause;
@@ -48,7 +49,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
   @override
   void initState() {
     super.initState();
-    _audio = ref.read(appAudioProvider);
+    _audio = ref.read(audioServiceProvider);
   }
 
   @override
@@ -64,6 +65,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     setState(() {});
     final item = _game.cards[index];
     final language = ref.read(stringsProvider).language;
+    if (result == Flip.match) _audio.correct();
     _audio.speak(
       language == AppLanguage.nepali ? item.spokenNepali : item.spokenEnglish,
       language,
@@ -75,11 +77,11 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       );
     } else if (_game.isFinished) {
       // Saved before the pause, so leaving early cannot lose the star.
-      ref.read(progressProvider.notifier).completeSet('game_memory');
-      _pause = Timer(const Duration(milliseconds: 1000), () {
-        setState(() => _finished = true);
-        _audio.success();
-      });
+      ref.read(progressProvider.notifier).completeSet(ActivityIds.memoryMatch);
+      _pause = Timer(
+        const Duration(milliseconds: 1500),
+        () => setState(() => _finished = true),
+      );
     }
   }
 

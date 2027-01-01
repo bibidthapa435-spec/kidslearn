@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/strings_provider.dart';
-import '../../../core/services/app_audio.dart';
+import '../../../core/services/audio_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/finished_view.dart';
@@ -13,11 +13,10 @@ import '../../content/domain/learning_item.dart';
 import '../../progress/presentation/progress_notifier.dart';
 import '../../settings/domain/app_settings.dart';
 import '../../settings/presentation/settings_notifier.dart';
+import '../domain/trace_items.dart';
 import '../domain/trace_scorer.dart';
 import 'drawing_board.dart';
 import 'glyph.dart';
-
-String traceProgressId(LearningItem item) => 'trace_${item.id}';
 
 class TraceScreen extends ConsumerStatefulWidget {
   const TraceScreen({
@@ -36,7 +35,7 @@ class TraceScreen extends ConsumerStatefulWidget {
 }
 
 class _TraceScreenState extends ConsumerState<TraceScreen> {
-  late final AppAudio _audio = ref.read(appAudioProvider);
+  late final AudioService _audio = ref.read(audioServiceProvider);
   final _drawing = DrawingController();
   late int _index = widget.startAt;
   TraceScorer? _scorer;
@@ -121,7 +120,7 @@ class _TraceScreenState extends ConsumerState<TraceScreen> {
     if (_done || !(_scorer?.isComplete ?? false)) return;
     setState(() => _done = true);
     ref.read(progressProvider.notifier).completeSet(traceProgressId(_item));
-    _audio.success();
+    _audio.star(newBadge: ref.read(newBadgeProvider) != null);
   }
 
   @override
@@ -162,6 +161,7 @@ class _TraceScreenState extends ConsumerState<TraceScreen> {
                               strings.greatJob,
                               style: Theme.of(context).textTheme.headlineMedium,
                             ),
+                            const NewBadge(),
                           ],
                         ),
                       ),
@@ -186,7 +186,7 @@ class _TraceScreenState extends ConsumerState<TraceScreen> {
         ),
         RoundButton(
           label: strings.listen,
-          icon: Icons.volume_up_rounded,
+          icon: null,
           color: widget.color,
           onPressed: _speak,
         ),

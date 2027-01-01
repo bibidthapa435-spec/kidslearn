@@ -17,22 +17,24 @@ lib/
   core/
     theme/                  colours, text, shapes
     l10n/                   the few interface strings, in both languages
-    services/               speech
+    services/               audio (audio_service: who plays when; audio_output: the phone), clock
     widgets/                shared child-friendly widgets
   features/
     content/                learning items and the built-in catalog
-    settings/               language, sound
+    settings/               language, sound choices, daily goal, break reminder
     profile/                child profile and level
-    progress/               completed sets, stars, daily activity
+    progress/               stars, history, activity list, progress report
     onboarding/             splash, welcome, language, profile, level
     home/                   tiles and what each one offers
     learning/               picture cards
     quiz/                   listen and tap (Phonics and Find It)
     tracing/                free drawing and letter tracing
     games/                  Memory Match
+    activities/             sorting, matching, patterns, puzzles, maths
+    parent/                 parent check, dashboard, history, settings, breaks
 ```
 
-Later phases add `parent/`, `activities/` and `rewards/` beside these.
+A later phase adds `rewards/` beside these.
 
 Activity rules (`buildQuiz`, `TraceScorer`, `MemoryGame`) are plain Dart in each
 feature's `domain` folder. The state of one round lives in its screen; only
@@ -40,26 +42,59 @@ settings, profile and progress are shared through Riverpod.
 
 Activities save their stars through the existing progress store, under the ids
 `phonics_english`, `phonics_nepali`, `game_find`, `game_memory` and
-`trace_<item id>`. The stored format has not changed.
+`trace_<item id>`. Renaming an id would orphan its history.
+
+## Montessori activities
+
+- `MontessoriActivity` lists every activity, its group and its steps. There is one step per class, and the saved id is `<code>_<class>`, such as `sort_color_lkg`. Never rename a code.
+- `RoundBuilder` turns an activity and a step into rounds. It is plain Dart with a seeded `Random`, so tests check thousands of rounds for one right answer and no lookalikes.
+- There are two kinds of round: `ChoiceRound` (touch the answer) and `PlacementRound` (drag, or touch a piece and then a place). `RoundsScreen` plays both.
+- A `Face` describes what a question, choice or piece looks like. `FaceView` draws it.
+- Extra pictures and words are in `montessori_content.dart`. Everything else comes from the catalog.
+- "Find Numbers" reuses the listening quiz.
+
+To add an activity: add it to `MontessoriActivity`, write its rounds in `RoundBuilder`, and give it a name and picture. Menus, stars, history and the parent dashboard follow.
+
+## Parent area
+
+- `buildActivities` lists everything a child can finish, from the same catalog the child sees.
+- `ProgressReport` turns saved progress into totals, the last seven days, and progress by subject and class. It is plain Dart, so it is tested without screens.
+- Subject progress covers what the child's current class offers. Class progress covers what each class adds.
+- Repeating an activity earns a star and counts in the totals, but does not move a progress bar.
+- A multiplication sum guards the area, and leaving the app closes it. This keeps children out; it is not a password.
+- The newest 500 finishes keep their dates. Totals always count everything. Progress from before dates were kept appears as "Earlier".
+- The break reminder counts only time on screen. Five minutes away counts as a rest. Closing the app starts the count again.
 
 ## Data models
 
 | Model | Fields | Stored in |
 | --- | --- | --- |
 | `LearningItem` | id, category, english, nepali, picture or colour or shape, minLevel | Dart constants |
-| `AppSettings` | language, soundOn | SharedPreferences |
+| `AppSettings` | language, soundOn, voiceOn, slowVoice, musicOn, three volumes, dailyGoal, breakMinutes | SharedPreferences |
 | `ChildProfile` | nickname, avatar, level | Hive box `profile` |
-| `LearningProgress` | stars, completions per set, active days | Hive box `progress` |
+| `LearningProgress` | stars, completions per activity, active days, history (activity and time) | Hive box `progress` |
 
 Hive holds plain maps through `toMap`/`fromMap`, so there is no generated code. `fromMap` supplies defaults for missing or damaged values, so an update or a bad record cannot stop the app opening.
 
+## Sound
+
+Screens only call `AudioService`. It reads the settings and gives each sound its turn:
+
+1. A chime plays at once.
+2. Speech waits for the chime. A newer word replaces an older one.
+3. Music pauses for the whole word, and returns 8 seconds after the last one, or soon after leaving the screen.
+
+`DeviceAudioOutput` picks the clearest installed voice that works offline: Nepali, then Hindi, and Indian, British, then American English. Our players do not take Android's audio focus, because one would then silence another. Tests use `FakeAudio`, which records what was heard.
+
+Badges (`star_badge.dart`) are worked out from the star count, so nothing extra is saved.
+
 ## Error handling
 
-- Speech failures are caught in `SpeechService`: a phone with no voice shows a silent card, never an error.
+- Speech failures are caught in `AudioService`: a phone with no voice shows a silent card, never an error.
 - Each store opens on its own. One that fails is kept in memory for that session, and the others still save.
 - Listening games show a sign when sound is off or the phone has no voice.
 - Speech stops when the app goes to the background.
 
 ## Privacy
 
-The child's nickname, avatar, class and progress live in Hive and never leave the phone. Android's cloud backup and phone-to-phone transfer are limited to the language and sound settings by `backup_rules.xml` (Android 9 to 11) and `data_extraction_rules.xml` (Android 12 and newer). Moving to a new phone therefore starts a new profile. The release app requests no permissions.
+The child's nickname, avatar, class and progress live in Hive and never leave the phone. Android's cloud backup and phone-to-phone transfer are limited to the app settings (language, sound, daily goal, break reminder) by `backup_rules.xml` (Android 9 to 11) and `data_extraction_rules.xml` (Android 12 and newer). Moving to a new phone therefore starts a new profile. The release app requests no permissions.

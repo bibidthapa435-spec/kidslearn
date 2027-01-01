@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/activities/domain/montessori_activity.dart';
 import '../../features/content/domain/learning_item.dart';
 import '../widgets/motion.dart';
 
@@ -21,6 +22,14 @@ abstract final class AppColors {
     LearningCategory.fruits => const Color(0xFFC92F46),
     LearningCategory.vegetables => const Color(0xFF437C26),
     LearningCategory.words => const Color(0xFF4656B8),
+  };
+
+  static Color group(ActivityGroup group) => switch (group) {
+    ActivityGroup.sorting => const Color(0xFF0B7285),
+    ActivityGroup.matching => const Color(0xFFAD1457),
+    ActivityGroup.patterns => const Color(0xFF5E35B1),
+    ActivityGroup.puzzles => const Color(0xFF2E7D32),
+    ActivityGroup.maths => const Color(0xFF1565C0),
   };
 }
 

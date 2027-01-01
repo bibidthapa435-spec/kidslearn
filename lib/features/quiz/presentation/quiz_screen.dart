@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/strings_provider.dart';
-import '../../../core/services/app_audio.dart';
+import '../../../core/services/audio_output.dart';
+import '../../../core/services/audio_service.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/finished_view.dart';
 import '../../../core/widgets/menu_widgets.dart';
+import '../../../core/widgets/motion.dart';
 import '../../content/domain/learning_item.dart';
 import '../../learning/presentation/item_visual_view.dart';
 import '../../progress/presentation/progress_notifier.dart';
@@ -46,7 +48,7 @@ class QuizScreen extends ConsumerStatefulWidget {
 
 class _QuizScreenState extends ConsumerState<QuizScreen> {
   // Read in initState: dispose is too late to use ref for the first time.
-  late final AppAudio _audio;
+  late final AudioService _audio;
   late List<QuizRound> _rounds;
   int _index = 0;
   bool _answered = false;
@@ -60,7 +62,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   @override
   void initState() {
     super.initState();
-    _audio = ref.read(appAudioProvider);
+    _audio = ref.read(audioServiceProvider);
     _start();
   }
 
@@ -90,7 +92,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   );
 
   void _turnSoundOn() {
-    ref.read(settingsProvider.notifier).toggleSound();
+    ref.read(settingsProvider.notifier).setSound(soundOn: true, voiceOn: true);
     _ask();
   }
 
@@ -98,11 +100,12 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     if (_answered) return;
     if (item != _round.answer) {
       setState(() => _wrong.add(item.id));
+      _audio.wrong();
       _ask();
       return;
     }
     setState(() => _answered = true);
-    _audio.success();
+    _audio.correct();
     // Saved before the pause, so leaving early cannot lose the star.
     if (_index == _rounds.length - 1) {
       ref.read(progressProvider.notifier).completeSet(widget.progressId);
@@ -128,8 +131,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     if (_finished) return FinishedView(onAgain: () => setState(_start));
     final strings = ref.watch(stringsProvider);
     final text = Theme.of(context).textTheme;
-    final soundOn = ref.watch(settingsProvider.select((s) => s.soundOn));
-    final hasVoice = ref.watch(canSpeakProvider(widget.language)).value ?? true;
+    final soundOn = ref.watch(settingsProvider.select((s) => s.canHearVoice));
+    final hasVoice =
+        ref.watch(voiceMatchProvider(widget.language)).value != VoiceMatch.none;
     // This activity is played by ear, so silence has to be explained.
     final (feedback, sign) = _answered
         ? (strings.greatJob, null)
@@ -144,7 +148,11 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            ScreenHeader(title: widget.title, color: widget.color),
+            // The pictures need the room more than a very large title does.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: ScreenHeader(title: widget.title, color: widget.color),
+            ),
             if (_rounds.isNotEmpty) ...[
               FilledButton.icon(
                 key: const ValueKey('ask'),
@@ -155,9 +163,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                   iconSize: 36,
                 ),
                 onPressed: soundOn ? _ask : _turnSoundOn,
-                icon: Icon(
-                  soundOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                ),
+                icon: const SpeakerIcon(),
                 label: Text(
                   _nepali ? _round.answer.nepali : _round.answer.english,
                 ),
@@ -237,7 +243,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   Widget _choice(LearningItem item) {
     final visual = item.visual;
     final right = _answered && item == _round.answer;
-    return _Wiggle(
+    return Wiggle(
       active: _wrong.contains(item.id),
       child: Semantics(
         label: _nepali ? item.nepali : item.english,
@@ -260,27 +266,4 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       ),
     );
   }
-}
-
-/// A gentle shake that says "not that one" without any penalty.
-class _Wiggle extends StatelessWidget {
-  const _Wiggle({required this.active, required this.child});
-
-  final bool active;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: active ? 1 : 0),
-    duration: Duration(
-      milliseconds: active && !MediaQuery.disableAnimationsOf(context)
-          ? 400
-          : 0,
-    ),
-    builder: (_, t, child) => Transform.translate(
-      offset: Offset(sin(t * pi * 4) * 8 * (1 - t), 0),
-      child: child,
-    ),
-    child: child,
-  );
 }

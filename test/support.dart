@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sano_sathi/core/services/app_audio.dart';
+import 'package:sano_sathi/core/services/audio_output.dart';
+import 'package:sano_sathi/core/services/audio_service.dart';
+import 'package:sano_sathi/core/services/clock.dart';
 import 'package:sano_sathi/core/storage/memory_repositories.dart';
 import 'package:sano_sathi/features/profile/domain/child_profile.dart';
 import 'package:sano_sathi/features/profile/presentation/profile_notifier.dart';
@@ -19,17 +23,43 @@ class FakeAudio implements AudioOutput {
   final spoken = <(String, AppLanguage)>[];
   final effects = <SoundEffect>[];
 
+  final volumes = <double>[];
+
+  /// Each change to the music: its volume, or null for paused.
+  final musicLog = <double?>[];
+
+  /// Everything heard, in order.
+  final heard = <Object>[];
+
+  /// Set to keep a word going until it completes.
+  Completer<void>? talking;
+
   @override
-  Future<void> speak(String text, AppLanguage language) async {
+  Future<void> speak(
+    String text,
+    AppLanguage language, {
+    double volume = 1,
+    bool slow = false,
+  }) async {
     if (broken) throw StateError('no voice');
     spoken.add((text, language));
+    heard.add(text);
+    volumes.add(volume);
+    await talking?.future;
   }
 
   @override
-  Future<void> play(SoundEffect effect) async => effects.add(effect);
+  Future<void> play(SoundEffect effect, double volume) async {
+    effects.add(effect);
+    heard.add(effect);
+  }
 
   @override
-  Future<bool> canSpeak(AppLanguage language) async => hasVoice;
+  Future<void> music(double? volume) async => musicLog.add(volume);
+
+  @override
+  Future<VoiceMatch> findVoice(AppLanguage language) async =>
+      hasVoice ? VoiceMatch.own : VoiceMatch.none;
 
   @override
   Future<void> stop() async => stops++;
@@ -45,6 +75,7 @@ class Harness {
   final MemoryProfileRepository profile;
   final progress = MemoryProgressRepository();
   final FakeAudio audio;
+  DateTime Function() clock = DateTime.now;
 
   Widget wrap(Widget child) => ProviderScope(
     overrides: [
@@ -52,6 +83,7 @@ class Harness {
       profileRepositoryProvider.overrideWithValue(profile),
       progressRepositoryProvider.overrideWithValue(progress),
       audioOutputProvider.overrideWithValue(audio),
+      clockProvider.overrideWithValue(() => clock()),
     ],
     child: child,
   );

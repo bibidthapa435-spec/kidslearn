@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/strings_provider.dart';
+import '../theme/app_theme.dart';
 import 'child_widgets.dart';
 import 'motion.dart';
 
@@ -19,12 +20,14 @@ class MenuTile extends StatelessWidget {
     required this.picture,
     required this.color,
     required this.onTap,
+    this.done = false,
   });
 
   final String label;
   final String picture;
   final Color color;
   final VoidCallback onTap;
+  final bool done;
 
   @override
   Widget build(BuildContext context) => TapCard(
@@ -32,7 +35,25 @@ class MenuTile extends StatelessWidget {
     onTap: onTap,
     child: Column(
       children: [
-        Expanded(child: EmojiPicture(picture, color: Colors.white)),
+        Expanded(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: EmojiPicture(picture, color: Colors.white),
+              ),
+              if (done)
+                const Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Icon(
+                    Icons.star_rounded,
+                    size: 40,
+                    color: AppColors.star,
+                  ),
+                ),
+            ],
+          ),
+        ),
         const SizedBox(height: 8),
         FittedBox(
           child: Text(
@@ -83,6 +104,7 @@ class MenuOption {
     required this.picture,
     required this.color,
     required this.builder,
+    this.done = false,
   });
 
   final Key key;
@@ -90,6 +112,9 @@ class MenuOption {
   final String picture;
   final Color color;
   final WidgetBuilder builder;
+
+  /// Shows a star.
+  final bool done;
 }
 
 void openScreen(BuildContext context, WidgetBuilder builder) =>
@@ -128,6 +153,7 @@ class MenuScreen extends StatelessWidget {
                     label: option.label,
                     picture: option.picture,
                     color: option.color,
+                    done: option.done,
                     onTap: () => openScreen(context, option.builder),
                   ),
                 );

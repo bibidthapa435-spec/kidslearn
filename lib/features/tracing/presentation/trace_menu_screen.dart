@@ -8,6 +8,7 @@ import '../../../core/widgets/menu_widgets.dart';
 import '../../content/domain/learning_item.dart';
 import '../../progress/presentation/progress_notifier.dart';
 import '../../settings/presentation/settings_notifier.dart';
+import '../domain/trace_items.dart';
 import 'glyph.dart';
 import 'trace_screen.dart';
 

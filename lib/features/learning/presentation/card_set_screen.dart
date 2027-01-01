@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/strings_provider.dart';
-import '../../../core/services/app_audio.dart';
+import '../../../core/services/audio_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/finished_view.dart';
@@ -26,7 +26,7 @@ class _CardSetScreenState extends ConsumerState<CardSetScreen> {
   int _index = 0;
   bool _finished = false;
 
-  late final AppAudio _audio = ref.read(appAudioProvider);
+  late final AudioService _audio = ref.read(audioServiceProvider);
 
   List<LearningItem> get _items => widget.set.items;
   LearningItem get _item => _items[_index];
@@ -62,10 +62,9 @@ class _CardSetScreenState extends ConsumerState<CardSetScreen> {
 
   void _next() {
     if (_index < _items.length - 1) return _show(_index + 1);
-    _audio.stop();
-    setState(() => _finished = true);
+    // Saved first, so that the celebration knows about a new badge.
     ref.read(progressProvider.notifier).completeSet(widget.set.id);
-    _audio.success();
+    setState(() => _finished = true);
   }
 
   void _restart() {
@@ -231,7 +230,7 @@ class _NameButton extends StatelessWidget {
       ),
     ),
     onPressed: onTap,
-    icon: const Icon(Icons.volume_up_rounded),
+    icon: const SpeakerIcon(),
     label: Text(name, textAlign: TextAlign.center),
   );
 }

@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/services/audio_service.dart';
 import '../core/storage/app_storage.dart';
 import '../core/theme/app_theme.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/onboarding_screens.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
+import '../features/parent/presentation/break_reminder.dart';
 import '../features/profile/presentation/profile_notifier.dart';
 import '../features/progress/presentation/progress_notifier.dart';
 import '../features/settings/presentation/settings_notifier.dart';
@@ -62,11 +64,14 @@ class SanoSathiApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Kept from the start, for the background music.
+    ref.watch(audioServiceProvider);
     final profile = ref.watch(profileProvider);
     return MaterialApp(
       title: 'Sano Sathi',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      builder: (_, child) => BreakReminder(child: child!),
       home: profile == null
           ? const WelcomeScreen()
           : HomeScreen(profile: profile),

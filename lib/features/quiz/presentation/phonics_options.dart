@@ -7,6 +7,7 @@ import '../../content/data/catalog.dart';
 import '../../content/domain/learning_item.dart';
 import '../../content/domain/learning_level.dart';
 import '../../learning/presentation/category_screen.dart';
+import '../../progress/domain/activity.dart';
 import '../../settings/domain/app_settings.dart';
 import '../domain/quiz.dart';
 import 'quiz_screen.dart';
@@ -49,12 +50,12 @@ List<MenuOption> phonicsOptions(LearningLevel level, Strings strings) {
     listen(
       LearningCategory.englishLetters,
       AppLanguage.english,
-      'phonics_english',
+      ActivityIds.listenEnglish,
     ),
     listen(
       LearningCategory.nepaliLetters,
       AppLanguage.nepali,
-      'phonics_nepali',
+      ActivityIds.listenNepali,
     ),
     if (Catalog.setsFor(LearningCategory.words, level).isNotEmpty)
       MenuOption(

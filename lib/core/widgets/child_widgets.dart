@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../services/app_audio.dart';
+import '../services/audio_service.dart';
+import '../../features/settings/presentation/settings_notifier.dart';
 import '../theme/app_theme.dart';
 
 /// A large rounded card that clicks and dips when touched.
@@ -41,7 +42,7 @@ class _TapCardState extends ConsumerState<TapCard> {
         child: InkWell(
           onHighlightChanged: (pressed) => setState(() => _pressed = pressed),
           onTap: () {
-            ref.read(appAudioProvider).tap();
+            ref.read(audioServiceProvider).tap();
             widget.onTap();
           },
           child: Padding(padding: widget.padding, child: widget.child),
@@ -76,7 +77,7 @@ class BigButton extends ConsumerWidget {
       iconSize: 32,
     ),
     onPressed: () {
-      ref.read(appAudioProvider).tap();
+      ref.read(audioServiceProvider).tap();
       onPressed();
     },
     icon: Icon(icon),
@@ -85,7 +86,7 @@ class BigButton extends ConsumerWidget {
 }
 
 /// A wordless round button. [label] is read by screen readers.
-class RoundButton extends StatelessWidget {
+class RoundButton extends ConsumerWidget {
   const RoundButton({
     super.key,
     required this.label,
@@ -96,22 +97,45 @@ class RoundButton extends StatelessWidget {
   });
 
   final String label;
-  final IconData icon;
+
+  /// Null shows the [SpeakerIcon].
+  final IconData? icon;
   final VoidCallback? onPressed;
   final Color color;
   final bool filled;
 
   @override
-  Widget build(BuildContext context) => IconButton(
+  Widget build(BuildContext context, WidgetRef ref) => IconButton(
     tooltip: label,
-    onPressed: onPressed,
-    icon: Icon(icon),
+    onPressed: onPressed == null
+        ? null
+        : () {
+            ref.read(audioServiceProvider).tap();
+            onPressed!();
+          },
+    icon: icon == null ? const SpeakerIcon() : Icon(icon),
     iconSize: 34,
     style: IconButton.styleFrom(
       minimumSize: const Size(64, 64),
       foregroundColor: filled ? Colors.white : color,
       backgroundColor: filled ? color : Colors.white,
     ),
+  );
+}
+
+/// The speaker beside anything that can be heard. It is crossed out when a
+/// parent has turned the voice off.
+class SpeakerIcon extends ConsumerWidget {
+  const SpeakerIcon({super.key, this.size});
+
+  final double? size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Icon(
+    ref.watch(settingsProvider.select((s) => s.canHearVoice))
+        ? Icons.volume_up_rounded
+        : Icons.volume_off_rounded,
+    size: size,
   );
 }
 

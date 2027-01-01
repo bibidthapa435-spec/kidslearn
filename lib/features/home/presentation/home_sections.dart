@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/menu_widgets.dart';
+import '../../activities/domain/montessori_activity.dart';
+import '../../activities/presentation/montessori_options.dart';
 import '../../content/data/catalog.dart';
 import '../../content/domain/learning_item.dart';
 import '../../content/domain/learning_level.dart';
@@ -22,9 +24,24 @@ enum HomeSection {
   phonics,
   drawing,
   games,
+  sorting,
+  matching,
+  patterns,
+  puzzles,
+  maths,
 }
 
 extension HomeSectionDetails on HomeSection {
+  /// Set for the Montessori tiles.
+  ActivityGroup? get _group => switch (this) {
+    HomeSection.sorting => ActivityGroup.sorting,
+    HomeSection.matching => ActivityGroup.matching,
+    HomeSection.patterns => ActivityGroup.patterns,
+    HomeSection.puzzles => ActivityGroup.puzzles,
+    HomeSection.maths => ActivityGroup.maths,
+    _ => null,
+  };
+
   String label(Strings strings) => switch (this) {
     HomeSection.englishLetters => strings.category(
       LearningCategory.englishLetters,
@@ -39,6 +56,11 @@ extension HomeSectionDetails on HomeSection {
     HomeSection.phonics => strings.phonics,
     HomeSection.drawing => strings.drawing,
     HomeSection.games => strings.games,
+    HomeSection.sorting ||
+    HomeSection.matching ||
+    HomeSection.patterns ||
+    HomeSection.puzzles ||
+    HomeSection.maths => strings.group(_group!),
   };
 
   String get picture => switch (this) {
@@ -51,6 +73,11 @@ extension HomeSectionDetails on HomeSection {
     HomeSection.phonics => '👂',
     HomeSection.drawing => '🖍️',
     HomeSection.games => '🧩',
+    HomeSection.sorting => '🧺',
+    HomeSection.matching => '🧦',
+    HomeSection.patterns => '🔴🔵',
+    HomeSection.puzzles => '🖼️',
+    HomeSection.maths => '🧮',
   };
 
   Color get color => switch (this) {
@@ -69,6 +96,11 @@ extension HomeSectionDetails on HomeSection {
     HomeSection.phonics => AppColors.category(LearningCategory.words),
     HomeSection.drawing => AppColors.category(LearningCategory.birds),
     HomeSection.games => AppColors.category(LearningCategory.fruits),
+    HomeSection.sorting ||
+    HomeSection.matching ||
+    HomeSection.patterns ||
+    HomeSection.puzzles ||
+    HomeSection.maths => AppColors.group(_group!),
   };
 
   List<LearningCategory> get _categories => switch (this) {
@@ -87,7 +119,7 @@ extension HomeSectionDetails on HomeSection {
       LearningCategory.fruits,
       LearningCategory.vegetables,
     ],
-    HomeSection.phonics || HomeSection.drawing || HomeSection.games => const [],
+    _ => const [],
   };
 
   /// What this section offers a child at [level]. Empty hides the tile.
@@ -95,6 +127,7 @@ extension HomeSectionDetails on HomeSection {
     if (this == HomeSection.phonics) ...phonicsOptions(level, strings),
     if (this == HomeSection.drawing) ...drawingOptions(level, strings),
     if (this == HomeSection.games) ...gameOptions(level, strings),
+    if (_group case final group?) ...montessoriOptions(group, level, strings),
     for (final category in _categories)
       if (Catalog.setsFor(category, level).isNotEmpty)
         MenuOption(

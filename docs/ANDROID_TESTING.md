@@ -69,10 +69,17 @@ Phone and Android version: ____________  Date: ____________
 **Sound**
 - [ ] English words are spoken clearly.
 - [ ] Nepali words are spoken. Note whether the voice is Nepali or Hindi: ______
-- [ ] Tap sound and finishing chime play, and do not cut off speech.
+- [ ] Every sound plays and none is startling: tap, right, wrong, finish, star,
+      badge (at 5, 15, 30, 60, 100 and 200 stars).
+- [ ] The chime ends before the voice begins.
+- [ ] Music plays on Home, pauses for every word, and comes back softly. The
+      repeat after a minute is not disturbing.
+- [ ] Parent settings: each volume, slow speech and both voice tests work, and
+      are remembered after closing the app.
+- [ ] Settings name the right Nepali voice: ready, Hindi, or none.
 - [ ] Fast taps on both name buttons never use the wrong voice.
 - [ ] Mute silences everything; Phonics then shows "Sound is off".
-- [ ] Pressing the phone's Home button stops speech.
+- [ ] Pressing the phone's Home button stops speech and music.
 - [ ] Music from another app: note what happens to it: ______
 
 **Activities**
@@ -81,6 +88,24 @@ Phone and Android version: ____________  Date: ____________
 - [ ] Draw, erase, undo and clear. Turn the phone: the drawing stays in place.
 - [ ] Drawing with a palm resting on the screen adds no extra lines.
 - [ ] Memory Match can be finished in each class.
+
+**Montessori activities**
+- [ ] Sorting and puzzles: pieces follow the finger and drop where expected.
+- [ ] Touching a piece, then its place, also works.
+- [ ] Nine-piece puzzles (UKG) are large enough for a child's finger.
+- [ ] Shadows are solid dark shapes, not coloured pictures.
+- [ ] Coloured objects match their basket on this phone: jeans, water drop.
+- [ ] Nursery has no Patterns tile. LKG and UKG choose a step.
+- [ ] Watch a child: which step is too easy or too hard? ______
+
+**Parent area**
+- [ ] The parent button asks a sum. A wrong answer gives a new sum.
+- [ ] Finishing an activity shows in the totals, the last 7 days and history.
+- [ ] Pressing the phone's Home button and returning shows the child's Home.
+- [ ] Language, sound, class, goal and profile changes are remembered.
+- [ ] Break reminder at 15 minutes: the rest screen appears, and holding the
+      lock for 3 seconds ends it.
+- [ ] Reset asks first. Cancel keeps everything. (Try this last.)
 
 **Conditions**
 - [ ] Airplane mode: everything above still works. Some voices need internet;

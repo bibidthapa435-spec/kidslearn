@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Fades and lifts a tile into place. Later tiles start a little later.
@@ -44,4 +46,27 @@ class FadePageTransitions extends PageTransitionsBuilder {
           opacity: CurveTween(curve: Curves.easeOut).animate(animation),
           child: child,
         );
+}
+
+/// A gentle shake that says "not that one" without any penalty.
+class Wiggle extends StatelessWidget {
+  const Wiggle({super.key, required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: active ? 1 : 0),
+    duration: Duration(
+      milliseconds: active && !MediaQuery.disableAnimationsOf(context)
+          ? 400
+          : 0,
+    ),
+    builder: (_, t, child) => Transform.translate(
+      offset: Offset(sin(t * pi * 4) * 8 * (1 - t), 0),
+      child: child,
+    ),
+    child: child,
+  );
 }

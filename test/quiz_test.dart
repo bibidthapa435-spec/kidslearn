@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sano_sathi/core/services/audio_output.dart';
 import 'package:sano_sathi/features/content/data/catalog.dart';
 import 'package:sano_sathi/features/content/domain/learning_item.dart';
 import 'package:sano_sathi/features/content/domain/learning_level.dart';
@@ -72,6 +73,7 @@ void main() {
     );
     await tapOn(tester, find.byKey(ValueKey(wrong.id)));
     expect(find.text('फेरि प्रयास गर!'), findsOneWidget);
+    expect(app.audio.effects, contains(SoundEffect.wrong));
     expect(app.progress.value.stars, 0);
 
     for (var i = 0; i < 6; i++) {
