@@ -92,14 +92,13 @@ class AudioService {
   }
 
   /// Says [text], after any chime that is still sounding. A newer request
-  /// replaces an older one.
-  void speak(String text, AppLanguage language) {
+  /// replaces an older one. Completes when the words have been said.
+  Future<void> speak(String text, AppLanguage language) {
     _next = null;
-    if (_chime?.isActive ?? false) {
-      _next = () => _say(text, language);
-    } else {
-      _say(text, language);
-    }
+    if (!(_chime?.isActive ?? false)) return _say(text, language);
+    final said = Completer<void>();
+    _next = () => _say(text, language).whenComplete(said.complete);
+    return said.future;
   }
 
   Future<void> _say(String text, AppLanguage language) async {
@@ -143,11 +142,20 @@ class AudioService {
   void star({required bool newBadge}) =>
       _play(newBadge ? SoundEffect.badge : SoundEffect.star);
 
-  /// The end of an activity: the celebration, then its star.
-  void finished({required bool newBadge}) {
+  /// The end of an activity: the celebration, its star, then kind words.
+  void finished({required bool newBadge, (String, AppLanguage)? praise}) {
     stop();
     _play(SoundEffect.finish);
-    if (_chime?.isActive ?? false) _next = () => star(newBadge: newBadge);
+    void reward() {
+      star(newBadge: newBadge);
+      if (praise case (final text, final language)) speak(text, language);
+    }
+
+    if (_chime?.isActive ?? false) {
+      _next = reward;
+    } else {
+      reward();
+    }
   }
 
   void _play(SoundEffect effect) {

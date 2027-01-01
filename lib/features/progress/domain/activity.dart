@@ -64,9 +64,10 @@ class CardsActivity extends Activity {
 }
 
 class TraceActivity extends Activity {
-  TraceActivity(this.item, LearningLevel level)
+  TraceActivity(this.item, this.category, LearningLevel level)
     : super(traceProgressId(item), ActivityArea.tracing, level);
   final LearningItem item;
+  final LearningCategory category;
 }
 
 class ListenActivity extends Activity {
@@ -100,7 +101,8 @@ List<Activity> buildActivities(List<LearningSet> sets) => [
   ),
   for (final set in sets)
     if (traceCategories.contains(set.category))
-      for (final item in set.items) TraceActivity(item, traceLevelOf(set)),
+      for (final item in set.items)
+        TraceActivity(item, set.category, traceLevelOf(set)),
   const GameActivity(ActivityIds.findIt),
   const GameActivity(ActivityIds.memoryMatch),
   for (final activity in MontessoriActivity.values)

@@ -39,6 +39,19 @@ class Strings {
   String get years => _pick('वर्ष', 'years');
   String get hello => _pick('नमस्ते', 'Hello');
   String get stars => _pick('तारा', 'stars');
+
+  /// Said aloud when something is finished, a different one each time.
+  List<String> get praises => language == AppLanguage.nepali
+      ? const [
+          'स्याबास! एकदम राम्रो!',
+          'वाह! कति राम्रो!',
+          'क्या राम्रो! स्याबास!',
+        ]
+      : const ['Yay! Great job!', 'Wow! You did it!', 'Hooray! Well done!'];
+  String get playNext => _pick('अब यो खेलौँ!', 'Play next!');
+  String get todaysStars => _pick('आजका तारा', "Today's stars");
+  String get playAll => _pick('सबै सुन', 'Listen to all');
+  String get stopPlaying => _pick('रोक', 'Stop');
   String get newBadge => _pick('नयाँ ब्याज!', 'New badge!');
   String get badges => _pick('ब्याज', 'badges');
   String get greatJob => _pick('एकदम राम्रो!', 'Great job!');

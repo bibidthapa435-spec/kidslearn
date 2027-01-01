@@ -71,6 +71,10 @@ Phone and Android version: ____________  Date: ____________
 - [ ] Nepali words are spoken. Note whether the voice is Nepali or Hindi: ______
 - [ ] Every sound plays and none is startling: tap, right, wrong, finish, star,
       badge (at 5, 15, 30, 60, 100 and 200 stars).
+- [ ] Both voices sound young and friendly, not like a man. If not, note the
+      phone model: ______
+- [ ] "Play next" opens an activity, and a star fills after finishing it.
+- [ ] The letter charts play by themselves, in order, until touched.
 - [ ] The chime ends before the voice begins.
 - [ ] Music plays on Home, pauses for every word, and comes back softly. The
       repeat after a minute is not disturbing.

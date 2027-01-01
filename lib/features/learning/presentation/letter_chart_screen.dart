@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/strings_provider.dart';
 import '../../../core/services/audio_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/child_widgets.dart';
@@ -36,6 +37,8 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
   late final AudioService _audio;
   late final List<(String?, List<LearningItem>)> _sections;
   late LearningItem _item;
+  bool _playing = false;
+  int _run = 0;
 
   bool get _nepali => widget.category == LearningCategory.nepaliLetters;
 
@@ -63,28 +66,79 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
     super.dispose();
   }
 
-  void _speak() => _audio.speak(
+  Future<void> _speak() => _audio.speak(
     _nepali ? _item.spokenNepali : _item.spokenEnglish,
     _nepali ? AppLanguage.nepali : AppLanguage.english,
   );
 
   void _choose(LearningItem item) {
-    setState(() => _item = item);
+    setState(() {
+      _playing = false;
+      _item = item;
+    });
     _speak();
+  }
+
+  /// Goes through the alphabet by itself, from the letter on show. Touching
+  /// anything takes over.
+  Future<void> _playAll() async {
+    if (_playing) {
+      _audio.stop();
+      return setState(() => _playing = false);
+    }
+    final all = [for (final (_, items) in _sections) ...items];
+    final from = _item == all.last ? 0 : all.indexOf(_item);
+    final run = ++_run;
+    setState(() => _playing = true);
+    for (final item in all.skip(from)) {
+      setState(() => _item = item);
+      final tile = GlobalObjectKey(item).currentContext;
+      if (tile != null && tile.mounted) {
+        Scrollable.ensureVisible(
+          tile,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 300),
+        );
+      }
+      // A letter stays long enough to look at, even with the voice off.
+      await Future.wait([
+        _speak(),
+        Future<void>.delayed(const Duration(milliseconds: 1800)),
+      ]);
+      if (!mounted || !_playing || run != _run) return;
+    }
+    setState(() => _playing = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final color = AppColors.category(widget.category);
+    final strings = ref.watch(stringsProvider);
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
-              child: ScreenHeader(
-                title: letterChartTitle(widget.category)!,
-                color: color,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ScreenHeader(
+                      title: letterChartTitle(widget.category)!,
+                      color: color,
+                    ),
+                  ),
+                  RoundButton(
+                    label: _playing ? strings.stopPlaying : strings.playAll,
+                    icon: _playing
+                        ? Icons.stop_rounded
+                        : Icons.play_arrow_rounded,
+                    color: color,
+                    filled: true,
+                    onPressed: _playAll,
+                  ),
+                  const SizedBox(width: 16),
+                ],
               ),
             ),
             Expanded(
@@ -165,6 +219,8 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
   }
 
   Widget _letters(Color color) => CustomScrollView(
+    // Every tile is kept ready, so that playing can scroll to it.
+    scrollCacheExtent: const ScrollCacheExtent.pixels(4000),
     slivers: [
       for (final (title, items) in _sections) ...[
         if (title != null)
@@ -193,6 +249,7 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
   Widget _tile(LearningItem item, Color color) {
     final chosen = item == _item;
     return Semantics(
+      key: GlobalObjectKey(item),
       label: _letterOf(item),
       selected: chosen,
       child: TapCard(

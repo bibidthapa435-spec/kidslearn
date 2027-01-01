@@ -35,6 +35,8 @@ class _Engine {
       switch (call.method) {
         case 'getVoices':
           return installed;
+        case 'setPitch':
+          pitch = call.arguments as double;
         case 'setVoice':
           chosen = (call.arguments as Map)['name'] as String;
         case 'isLanguageAvailable':
@@ -55,6 +57,7 @@ class _Engine {
   /// What the phone lists in detail, when it can.
   final List<Map<String, String>>? installed;
   String? chosen;
+  double pitch = 1;
   bool finishes = true;
 
   void finishWord() => _messenger.handlePlatformMessage(
@@ -135,6 +138,44 @@ void main() {
       expect(await output.findVoice(AppLanguage.nepali), VoiceMatch.own);
       await output.speak('स्याउ', AppLanguage.nepali);
       expect(engine.chosen, 'clear');
+    });
+
+    test('a child or woman is chosen before a man', () async {
+      for (final (names, best) in [
+        (
+          ['Microsoft David - English', 'Microsoft Mark', 'Microsoft Zira'],
+          'Microsoft Zira',
+        ),
+        (['Microsoft Zira', 'Microsoft Ana Online'], 'Microsoft Ana Online'),
+        (
+          ['Google UK English Male', 'Google UK English Female'],
+          'Google UK English Female',
+        ),
+        (['en-us-x-iom-local', 'en-us-x-sfg-local'], 'en-us-x-sfg-local'),
+        (['Microsoft David'], 'Microsoft David'),
+      ]) {
+        final engine = _Engine(
+          {'en-US'},
+          installed: [
+            for (final name in names) {'name': name, 'locale': 'en-US'},
+          ],
+        );
+        await DeviceAudioOutput().speak('Apple', AppLanguage.english);
+        expect(engine.chosen, best);
+        expect(engine.pitch, greaterThan(1.1));
+      }
+    });
+
+    test('a man who speaks Nepali is chosen before a Hindi woman', () async {
+      final engine = _Engine(
+        {},
+        installed: [
+          {'name': 'Swara', 'locale': 'hi-IN'},
+          {'name': 'Sagar', 'locale': 'ne-NP'},
+        ],
+      );
+      await DeviceAudioOutput().speak('स्याउ', AppLanguage.nepali);
+      expect(engine.chosen, 'Sagar');
     });
 
     test('speaking lasts until the phone has finished the word', () async {

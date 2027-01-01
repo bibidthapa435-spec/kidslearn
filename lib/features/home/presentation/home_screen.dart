@@ -15,6 +15,7 @@ import '../../progress/domain/star_badge.dart';
 import '../../progress/presentation/progress_notifier.dart';
 import '../../settings/presentation/settings_notifier.dart';
 import 'home_sections.dart';
+import 'play_next_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.profile});
@@ -123,6 +124,8 @@ class HomeScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  PlayNextCard(level: profile.level),
                 ],
               ),
             ),

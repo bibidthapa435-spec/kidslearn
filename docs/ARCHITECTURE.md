@@ -84,7 +84,9 @@ Screens only call `AudioService`. It reads the settings and gives each sound its
 2. Speech waits for the chime. A newer word replaces an older one.
 3. Music pauses for the whole word, and returns 8 seconds after the last one, or soon after leaving the screen.
 
-`DeviceAudioOutput` picks the clearest installed voice that works offline: Nepali, then Hindi, and Indian, British, then American English. Our players do not take Android's audio focus, because one would then silence another. Tests use `FakeAudio`, which records what was heard.
+`DeviceAudioOutput` picks an installed voice that works offline: one that speaks the language, then the youngest-sounding (`VoiceStyle`: child, woman, man), then the clearest. Each is raised in pitch to sound like a young friend. Phones do not say who a voice sounds like, so known names are used. Our players do not take Android's audio focus, because one would then silence another. Tests use `FakeAudio`, which records what was heard.
+
+"Play next" on Home uses `nextActivity`: new, from the child's class, and a different subject from the last one.
 
 Badges (`star_badge.dart`) are worked out from the star count, so nothing extra is saved.
 

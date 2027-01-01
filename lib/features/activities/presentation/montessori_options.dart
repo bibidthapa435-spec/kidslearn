@@ -55,12 +55,17 @@ List<MenuOption> montessoriOptions(
           picture: _picture(activity),
           color: AppColors.group(group),
           builder: (_) => steps.length == 1
-              ? _play(activity, steps.single, strings)
+              ? montessoriScreen(activity, steps.single, strings)
               : StepsScreen(activity: activity, steps: steps),
         ),
 ];
 
-Widget _play(MontessoriActivity activity, LearningLevel step, Strings strings) {
+/// One step, ready to play.
+Widget montessoriScreen(
+  MontessoriActivity activity,
+  LearningLevel step,
+  Strings strings,
+) {
   final title = strings.montessori(activity);
   final color = AppColors.group(activity.group);
   return activity == MontessoriActivity.mathsNumber
@@ -115,7 +120,7 @@ class StepsScreen extends ConsumerWidget {
                 : '${i + 1}',
             color: color,
             done: progress.isCompleted(activity.idFor(step)),
-            builder: (_) => _play(activity, step, strings),
+            builder: (_) => montessoriScreen(activity, step, strings),
           ),
       ],
     );

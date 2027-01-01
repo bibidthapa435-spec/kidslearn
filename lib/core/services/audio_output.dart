@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../features/settings/domain/app_settings.dart';
+import 'voice_style.dart';
 
 /// Each is a file in `assets/sounds/`.
 enum SoundEffect {
@@ -50,7 +51,12 @@ abstract interface class AudioOutput {
   Future<void> music(double? volume);
 }
 
-typedef _Voice = ({String locale, String? name, VoiceMatch match});
+typedef _Voice = ({
+  String locale,
+  String? name,
+  VoiceMatch match,
+  VoiceStyle style,
+});
 
 class DeviceAudioOutput implements AudioOutput {
   DeviceAudioOutput() {
@@ -117,8 +123,7 @@ class DeviceAudioOutput implements AudioOutput {
         () => _tts.setVoice({'name': name, 'locale': voice.locale}),
       // Android doubles the rate it is given; browsers use it as it is.
       () => _tts.setSpeechRate(kIsWeb ? rate * 2 : rate),
-      // A little brighter than an adult reading aloud.
-      () => _tts.setPitch(1.1),
+      () => _tts.setPitch(voice.style.pitch),
       () => _tts.setVolume(volume),
     ]) {
       await step();
@@ -154,7 +159,8 @@ class DeviceAudioOutput implements AudioOutput {
       ? VoiceMatch.own
       : VoiceMatch.similar;
 
-  /// The clearest installed voice that needs no internet.
+  /// The youngest-sounding installed voice that needs no internet, and then the
+  /// clearest. Nepali still comes before any other language that can read it.
   Future<_Voice?> _bestOffline(AppLanguage language) async {
     final Object? voices;
     try {
@@ -163,32 +169,48 @@ class DeviceAudioOutput implements AudioOutput {
       return null;
     }
     if (voices is! List) return null;
-    for (final locale in _locales[language]!) {
-      String? best;
-      var bestQuality = -2;
-      for (final voice in voices.whereType<Map<Object?, Object?>>()) {
-        if (voice['locale'] != locale ||
-            voice['network_required'] == '1' ||
-            '${voice['features']}'.contains('notInstalled')) {
-          continue;
-        }
-        final quality = _qualities.indexOf('${voice['quality']}');
-        if (quality > bestQuality) {
-          best = '${voice['name']}';
-          bestQuality = quality;
-        }
+    final locales = _locales[language]!;
+    final found = <(_Voice, int)>[
+      for (final voice in voices.whereType<Map<Object?, Object?>>())
+        if (locales.contains(voice['locale']) &&
+            voice['network_required'] != '1' &&
+            !'${voice['features']}'.contains('notInstalled'))
+          (
+            (
+              locale: '${voice['locale']}',
+              name: '${voice['name']}',
+              match: _match(language, '${voice['locale']}'),
+              style: VoiceStyle.of('${voice['name']}'),
+            ),
+            _qualities.indexOf('${voice['quality']}'),
+          ),
+    ];
+    if (found.isEmpty) return null;
+    // Lower is better at every step.
+    List<int> rank((_Voice, int) v) => [
+      v.$1.match.index,
+      v.$1.style.index,
+      locales.indexOf(v.$1.locale),
+      -v.$2,
+    ];
+    return found.reduce((best, next) {
+      final (a, b) = (rank(best), rank(next));
+      for (var i = 0; i < a.length; i++) {
+        if (a[i] != b[i]) return b[i] < a[i] ? next : best;
       }
-      if (best != null) {
-        return (locale: locale, name: best, match: _match(language, locale));
-      }
-    }
-    return null;
+      return best;
+    }).$1;
   }
 
   Future<_Voice?> _anyVoice(AppLanguage language) async {
     for (final locale in _locales[language]!) {
       if (await _tts.isLanguageAvailable(locale) == true) {
-        return (locale: locale, name: null, match: _match(language, locale));
+        return (
+          locale: locale,
+          name: null,
+          match: _match(language, locale),
+          style: VoiceStyle.unknown,
+        );
       }
     }
     return null;
