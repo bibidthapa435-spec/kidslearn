@@ -115,8 +115,8 @@ List<Activity> buildActivities(List<LearningSet> sets) => [
   const GameActivity(ActivityIds.memoryMatch),
   const GameActivity(ActivityIds.balloons),
   const GameActivity(ActivityIds.music),
-  const GameActivity(ActivityIds.spellEnglish, LearningLevel.lkg),
-  const GameActivity(ActivityIds.spellNepali, LearningLevel.lkg),
+  const GameActivity(ActivityIds.spellEnglish),
+  const GameActivity(ActivityIds.spellNepali),
   for (final activity in MontessoriActivity.values)
     for (final step in activity.steps) MontessoriStep(activity, step),
 ];

@@ -5,11 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sano_sathi/features/content/domain/learning_item.dart';
 import 'package:sano_sathi/features/content/domain/learning_level.dart';
+import 'package:sano_sathi/features/settings/domain/app_settings.dart';
+import 'package:sano_sathi/features/tracing/domain/letter_strokes.dart';
+import 'package:sano_sathi/features/tracing/domain/trace_items.dart';
 import 'package:sano_sathi/features/tracing/domain/trace_scorer.dart';
 import 'package:sano_sathi/features/tracing/presentation/drawing_board.dart';
 import 'package:sano_sathi/features/tracing/presentation/drawing_options.dart';
 import 'package:sano_sathi/features/tracing/presentation/free_drawing_screen.dart';
 import 'package:sano_sathi/features/tracing/presentation/glyph.dart';
+import 'package:sano_sathi/features/tracing/presentation/stroke_letter.dart';
 import 'package:sano_sathi/features/tracing/presentation/trace_screen.dart';
 
 import 'support.dart';
@@ -18,6 +22,17 @@ import 'support.dart';
 final _bar = [
   for (var y = 20.0; y <= 180; y += 5)
     for (var x = 92.0; x <= 108; x += 4) Point(x, y),
+];
+
+/// Characters that the app has no strokes for.
+final _unknown = [
+  for (final letter in const ['ॐ', 'ऽ'])
+    LearningItem(
+      id: 'nepali_$letter',
+      english: '',
+      nepali: letter,
+      visual: LetterVisual(letter),
+    ),
 ];
 
 void main() {
@@ -85,10 +100,7 @@ void main() {
   ) async {
     useScreen(tester, const Size(400, 850));
     final app = Harness();
-    final items = traceItems(
-      LearningCategory.englishLetters,
-      LearningLevel.nursery,
-    );
+    final items = _unknown;
     await tester.pumpWidget(
       app.wrap(
         ProviderScope(
@@ -105,7 +117,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(app.audio.spoken.last.$1, 'A. Apple');
+    expect(app.audio.spoken.last.$1, 'ॐ');
 
     final board = tester.getRect(find.byType(DrawingBoard));
     Future<void> trace() async {
@@ -119,11 +131,131 @@ void main() {
     await trace();
     expect(find.text('एकदम राम्रो!'), findsOneWidget);
     await trace();
-    expect(app.progress.value.completions, {'trace_english_A': 1});
+    expect(app.progress.value.completions, {'trace_nepali_ॐ': 1});
 
     await tapOn(tester, find.byTooltip('अर्को'));
     expect(find.text('एकदम राम्रो!'), findsNothing);
-    expect(app.audio.spoken.last.$1, 'B. Ball');
+    expect(app.audio.spoken.last.$1, 'ऽ');
+  });
+
+  test(
+    'everything that is traced has its strokes, and they can be followed',
+    () {
+      final glyphs = {
+        for (final category in traceCategories)
+          for (final item in traceItems(category, LearningLevel.ukg))
+            for (final language in AppLanguage.values) glyphOf(item, language),
+      };
+      expect(glyphs, containsAll(['A', 'Z', '100', 'अ', 'क्ष', 'ज्ञ', '१००']));
+      for (final glyph in glyphs) {
+        expect(hasStrokes(glyph), isTrue, reason: glyph);
+        final letter = StrokeLetter(glyph);
+        for (final line in letter.strokes) {
+          // Measured along the line: the handles of a curve lie outside it.
+          for (var d = 0.0; d <= line.length; d += 3) {
+            final x = line.getTangentForOffset(d)!.position.dx;
+            expect(x - letter.width / 2, greaterThan(0), reason: glyph);
+            expect(x + letter.width / 2, lessThan(traceBox), reason: glyph);
+          }
+        }
+        // Following every stroke from its start finishes the letter.
+        while (!letter.isComplete) {
+          final line = letter.strokes[letter.current];
+          final before = letter.current;
+          for (var d = 0.0; d <= line.length + 4; d += 4) {
+            letter.follow(
+              line.getTangentForOffset(min(d, line.length))!.position,
+            );
+            if (letter.current != before) break;
+          }
+          expect(letter.current, before + 1, reason: glyph);
+        }
+      }
+      expect(hasStrokes('ॐ'), isFalse);
+    },
+  );
+
+  testWidgets('a Nepali letter is followed stroke by stroke', (tester) async {
+    useScreen(tester, const Size(400, 850));
+    final app = Harness();
+    final items = traceItems(LearningCategory.nepaliLetters, LearningLevel.ukg);
+    final ka = items.indexWhere((item) => item.id == 'nepali_क');
+    await tester.pumpWidget(
+      app.wrap(
+        MaterialApp(
+          home: TraceScreen(items: items, startAt: ka, color: Colors.red),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final board = tester.getRect(find.byType(DrawingBoard));
+    for (final line in StrokeLetter('क').strokes) {
+      expect(app.progress.value.stars, 0);
+      Offset at(double d) =>
+          board.topLeft +
+          line.getTangentForOffset(d)!.position * (board.width / traceBox);
+      final finger = await tester.startGesture(at(0));
+      for (var d = 0.0; d <= line.length; d += 6) {
+        await finger.moveTo(at(d));
+        await tester.pump();
+      }
+      await finger.up();
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(app.progress.value.completions, {'trace_nepali_क': 1});
+  });
+
+  test('a stroke has to be followed from its start', () {
+    final letter = StrokeLetter('L');
+    final line = letter.strokes.single;
+    letter.follow(line.getTangentForOffset(line.length)!.position);
+    expect(letter.done, 0);
+    letter.follow(const Offset(195, 5));
+    expect(letter.done, 0);
+    letter.follow(line.getTangentForOffset(20)!.position);
+    expect(letter.done, closeTo(20, 2));
+  });
+
+  testWidgets('following the strokes of a letter fills it and earns a star', (
+    tester,
+  ) async {
+    useScreen(tester, const Size(400, 850));
+    final app = Harness();
+    final items = traceItems(
+      LearningCategory.englishLetters,
+      LearningLevel.nursery,
+    );
+    await tester.pumpWidget(
+      app.wrap(
+        MaterialApp(
+          home: TraceScreen(items: items, startAt: 0, color: Colors.red),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(app.audio.spoken.last.$1, 'A for Apple');
+    final board = tester.getRect(find.byType(DrawingBoard));
+    final letter = StrokeLetter('A');
+    for (final line in letter.strokes) {
+      expect(app.progress.value.stars, 0);
+      Offset at(double d) =>
+          board.topLeft +
+          line.getTangentForOffset(d)!.position * (board.width / traceBox);
+      final finger = await tester.startGesture(at(0));
+      for (var d = 0.0; d <= line.length; d += 6) {
+        await finger.moveTo(at(d));
+        await tester.pump();
+      }
+      await finger.up();
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(app.progress.value.completions, {'trace_english_A': 1});
+    expect(find.text('एकदम राम्रो!'), findsOneWidget);
+    await tapOn(tester, find.byTooltip('सबै मेटाऊ'));
+    expect(find.text('एकदम राम्रो!'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a drawing stays in place when the phone is turned', (
@@ -180,14 +312,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            home: TraceScreen(
-              items: traceItems(
-                LearningCategory.numbers,
-                LearningLevel.nursery,
-              ),
-              startAt: 0,
-              color: Colors.red,
-            ),
+            home: TraceScreen(items: _unknown, startAt: 0, color: Colors.red),
           ),
         ),
       ),

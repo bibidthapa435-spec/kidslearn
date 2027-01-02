@@ -10,9 +10,11 @@ class AppSettings {
   const AppSettings({
     this.language = AppLanguage.nepali,
     this.soundOn = true,
+    this.effectsOn = true,
     this.voiceOn = true,
     this.slowVoice = false,
     this.musicOn = true,
+    this.masterVolume = 1,
     this.voiceVolume = 1,
     this.effectsVolume = 0.6,
     this.musicVolume = 0.6,
@@ -29,11 +31,13 @@ class AppSettings {
 
   /// The main switch. Off silences everything.
   final bool soundOn;
+  final bool effectsOn;
   final bool voiceOn;
   final bool slowVoice;
   final bool musicOn;
 
-  /// Volumes run from 0 to 1.
+  /// Volumes run from 0 to 1. The main one turns all the others down with it.
+  final double masterVolume;
   final double voiceVolume;
   final double effectsVolume;
   final double musicVolume;
@@ -49,9 +53,11 @@ class AppSettings {
   AppSettings copyWith({
     AppLanguage? language,
     bool? soundOn,
+    bool? effectsOn,
     bool? voiceOn,
     bool? slowVoice,
     bool? musicOn,
+    double? masterVolume,
     double? voiceVolume,
     double? effectsVolume,
     double? musicVolume,
@@ -60,9 +66,11 @@ class AppSettings {
   }) => AppSettings(
     language: language ?? this.language,
     soundOn: soundOn ?? this.soundOn,
+    effectsOn: effectsOn ?? this.effectsOn,
     voiceOn: voiceOn ?? this.voiceOn,
     slowVoice: slowVoice ?? this.slowVoice,
     musicOn: musicOn ?? this.musicOn,
+    masterVolume: masterVolume ?? this.masterVolume,
     voiceVolume: voiceVolume ?? this.voiceVolume,
     effectsVolume: effectsVolume ?? this.effectsVolume,
     musicVolume: musicVolume ?? this.musicVolume,

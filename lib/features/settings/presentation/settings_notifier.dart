@@ -23,18 +23,22 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setSound({
     bool? soundOn,
+    bool? effectsOn,
     bool? voiceOn,
     bool? slowVoice,
     bool? musicOn,
+    double? masterVolume,
     double? voiceVolume,
     double? effectsVolume,
     double? musicVolume,
   }) => _update(
     state.copyWith(
       soundOn: soundOn,
+      effectsOn: effectsOn,
       voiceOn: voiceOn,
       slowVoice: slowVoice,
       musicOn: musicOn,
+      masterVolume: masterVolume,
       voiceVolume: voiceVolume,
       effectsVolume: effectsVolume,
       musicVolume: musicVolume,

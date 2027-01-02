@@ -64,6 +64,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // The word comes after the pop of a new question.
+    await tester.pump(const Duration(milliseconds: 200));
     LearningItem asked() =>
         _items(LearningCategory.animals)
             .singleWhere((i) => i.spokenEnglish == app.audio.spoken.last.$1);

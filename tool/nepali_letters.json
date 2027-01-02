@@ -1,0 +1,247 @@
+[
+ {
+  "letter": "अ",
+  "say": "अ, बाट अण्डा",
+  "file": "ne_nepali_vowels_1.mp3"
+ },
+ {
+  "letter": "आ",
+  "say": "आ, बाट आँप",
+  "file": "ne_nepali_vowels_2.mp3"
+ },
+ {
+  "letter": "इ",
+  "say": "इ, बाट इँटा",
+  "file": "ne_nepali_vowels_3.mp3"
+ },
+ {
+  "letter": "ई",
+  "say": "ई, बाट ईश्वर",
+  "file": "ne_nepali_vowels_4.mp3"
+ },
+ {
+  "letter": "उ",
+  "say": "उ, बाट उपहार",
+  "file": "ne_nepali_vowels_5.mp3"
+ },
+ {
+  "letter": "ऊ",
+  "say": "ऊ, बाट ऊन",
+  "file": "ne_nepali_vowels_6.mp3"
+ },
+ {
+  "letter": "ऋ",
+  "say": "ऋ, बाट ऋषि",
+  "file": "ne_nepali_vowels_7.mp3"
+ },
+ {
+  "letter": "ए",
+  "say": "ए, बाट एक",
+  "file": "ne_nepali_vowels_8.mp3"
+ },
+ {
+  "letter": "ऐ",
+  "say": "ऐ, बाट ऐना",
+  "file": "ne_nepali_vowels_9.mp3"
+ },
+ {
+  "letter": "ओ",
+  "say": "ओ, बाट ओठ",
+  "file": "ne_nepali_vowels_10.mp3"
+ },
+ {
+  "letter": "औ",
+  "say": "औ, बाट औँठी",
+  "file": "ne_nepali_vowels_11.mp3"
+ },
+ {
+  "letter": "अं",
+  "say": "अं, बाट अंगुर",
+  "file": "ne_nepali_vowels_12.mp3"
+ },
+ {
+  "letter": "अः",
+  "say": "अः",
+  "file": "ne_nepali_vowels_13.mp3"
+ },
+ {
+  "letter": "क",
+  "say": "क, बाट कलम",
+  "file": "ne_nepali_ka_1.mp3"
+ },
+ {
+  "letter": "ख",
+  "say": "ख, बाट खरायो",
+  "file": "ne_nepali_ka_2.mp3"
+ },
+ {
+  "letter": "ग",
+  "say": "ग, बाट गमला",
+  "file": "ne_nepali_ka_3.mp3"
+ },
+ {
+  "letter": "घ",
+  "say": "घ, बाट घर",
+  "file": "ne_nepali_ka_4.mp3"
+ },
+ {
+  "letter": "ङ",
+  "say": "ङ",
+  "file": "ne_nepali_ka_5.mp3"
+ },
+ {
+  "letter": "च",
+  "say": "च, बाट चरा",
+  "file": "ne_nepali_ka_6.mp3"
+ },
+ {
+  "letter": "छ",
+  "say": "छ, बाट छाता",
+  "file": "ne_nepali_ka_7.mp3"
+ },
+ {
+  "letter": "ज",
+  "say": "ज, बाट जहाज",
+  "file": "ne_nepali_ka_8.mp3"
+ },
+ {
+  "letter": "झ",
+  "say": "झ, बाट झोला",
+  "file": "ne_nepali_ka_9.mp3"
+ },
+ {
+  "letter": "ञ",
+  "say": "ञ",
+  "file": "ne_nepali_ka_10.mp3"
+ },
+ {
+  "letter": "ट",
+  "say": "ट, बाट टोपी",
+  "file": "ne_nepali_ta_1.mp3"
+ },
+ {
+  "letter": "ठ",
+  "say": "ठ, बाट ठेला",
+  "file": "ne_nepali_ta_2.mp3"
+ },
+ {
+  "letter": "ड",
+  "say": "ड, बाट डाँडा",
+  "file": "ne_nepali_ta_3.mp3"
+ },
+ {
+  "letter": "ढ",
+  "say": "ढ, बाट ढोल",
+  "file": "ne_nepali_ta_4.mp3"
+ },
+ {
+  "letter": "ण",
+  "say": "ण",
+  "file": "ne_nepali_ta_5.mp3"
+ },
+ {
+  "letter": "त",
+  "say": "त, बाट तारा",
+  "file": "ne_nepali_ta_6.mp3"
+ },
+ {
+  "letter": "थ",
+  "say": "थ, बाट थैली",
+  "file": "ne_nepali_ta_7.mp3"
+ },
+ {
+  "letter": "द",
+  "say": "द, बाट दूध",
+  "file": "ne_nepali_ta_8.mp3"
+ },
+ {
+  "letter": "ध",
+  "say": "ध, बाट धारा",
+  "file": "ne_nepali_ta_9.mp3"
+ },
+ {
+  "letter": "न",
+  "say": "न, बाट नाक",
+  "file": "ne_nepali_ta_10.mp3"
+ },
+ {
+  "letter": "प",
+  "say": "प, बाट पुतली",
+  "file": "ne_nepali_pa_1.mp3"
+ },
+ {
+  "letter": "फ",
+  "say": "फ, बाट फूल",
+  "file": "ne_nepali_pa_2.mp3"
+ },
+ {
+  "letter": "ब",
+  "say": "ब, बाट बिरालो",
+  "file": "ne_nepali_pa_3.mp3"
+ },
+ {
+  "letter": "भ",
+  "say": "भ, बाट भालु",
+  "file": "ne_nepali_pa_4.mp3"
+ },
+ {
+  "letter": "म",
+  "say": "म, बाट माछा",
+  "file": "ne_nepali_pa_5.mp3"
+ },
+ {
+  "letter": "य",
+  "say": "य, बाट यन्त्र",
+  "file": "ne_nepali_pa_6.mp3"
+ },
+ {
+  "letter": "र",
+  "say": "र, बाट रूख",
+  "file": "ne_nepali_pa_7.mp3"
+ },
+ {
+  "letter": "ल",
+  "say": "ल, बाट लुगा",
+  "file": "ne_nepali_pa_8.mp3"
+ },
+ {
+  "letter": "व",
+  "say": "व, बाट वन",
+  "file": "ne_nepali_pa_9.mp3"
+ },
+ {
+  "letter": "श",
+  "say": "श, बाट शङ्ख",
+  "file": "ne_nepali_sha_1.mp3"
+ },
+ {
+  "letter": "ष",
+  "say": "ष",
+  "file": "ne_nepali_sha_2.mp3"
+ },
+ {
+  "letter": "स",
+  "say": "स, बाट सूर्य",
+  "file": "ne_nepali_sha_3.mp3"
+ },
+ {
+  "letter": "ह",
+  "say": "ह, बाट हात्ती",
+  "file": "ne_nepali_sha_4.mp3"
+ },
+ {
+  "letter": "क्ष",
+  "say": "क्ष",
+  "file": "ne_nepali_sha_5.mp3"
+ },
+ {
+  "letter": "त्र",
+  "say": "त्र, बाट त्रिशूल",
+  "file": "ne_nepali_sha_6.mp3"
+ },
+ {
+  "letter": "ज्ञ",
+  "say": "ज्ञ, बाट ज्ञान",
+  "file": "ne_nepali_sha_7.mp3"
+ }
+]

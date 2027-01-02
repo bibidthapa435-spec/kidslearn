@@ -52,6 +52,34 @@ class Strings {
   String get start => _pick('सुरु गरौँ', 'Start');
   String get next => _pick('अर्को', 'Next');
   String get back => _pick('पछाडि', 'Back');
+  String get myProgress => _pick('मेरो प्रगति', 'My Progress');
+  String get rewards => _pick('पुरस्कार', 'Rewards');
+  String get settings => _pick('सेटिङ', 'Settings');
+  String get parentZone => _pick('अभिभावक', 'Parent Zone');
+  String get viewAll => _pick('सबै हेर', 'View All');
+  String get letsLearn =>
+      _pick('आज केही नयाँ सिकौँ!', 'Let’s learn something new today!');
+  String get today => _pick('आज', 'today');
+  String get daysInARow => _pick('दिन लगातार', 'days in a row');
+  String get songs => _pick('गीत', 'Songs');
+  String get sing => _pick('गाऔँ', 'Sing');
+  String get home => _pick('होम', 'Home');
+
+  /// The heading of a lesson.
+  String learnCategory(LearningCategory category) => switch (category) {
+    LearningCategory.englishLetters => _pick(
+      'अंग्रेजी वर्णमाला सिकौँ',
+      'Learn English Alphabet',
+    ),
+    LearningCategory.nepaliLetters => _pick(
+      'नेपाली वर्णमाला सिकौँ',
+      'Learn Nepali Alphabet',
+    ),
+    _ => _pick(
+      '${this.category(category)} सिकौँ',
+      'Learn ${this.category(category)}',
+    ),
+  };
   String get chooseFriend => _pick('साथी छान', 'Pick a friend');
   String get nickname =>
       _pick('बोलाउने नाम (नराखे पनि हुन्छ)', 'Nickname (optional)');
@@ -68,6 +96,10 @@ class Strings {
           'क्या राम्रो! स्याबास!',
         ]
       : const ['Yay! Great job!', 'Wow! You did it!', 'Hooray! Well done!'];
+
+  /// Lets a parent hear the voice.
+  String get voiceSample =>
+      _pick('नमस्ते! स्याउ, केरा, आँप।', 'Hello! Apple, banana, mango.');
   String get playNext => _pick('अब यो खेलौँ!', 'Play next!');
   String get todaysStars => _pick('आजका तारा', "Today's stars");
   String get playAll => _pick('सबै सुन', 'Listen to all');

@@ -33,7 +33,7 @@ class SoundSettingsCard extends ConsumerWidget {
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle),
       value: value,
-      onChanged: onChanged,
+      onChanged: (on) => audio.toggled(() => onChanged(on)),
     );
 
     return ParentCard(
@@ -48,6 +48,14 @@ class SoundSettingsCard extends ConsumerWidget {
             strings.soundHint,
           ),
           if (settings.soundOn) ...[
+            _Volume(
+              key: const ValueKey('masterVolume'),
+              label: strings.masterVolume,
+              value: settings.masterVolume,
+              min: 0.2,
+              onChanged: (v) => notifier.setSound(masterVolume: v),
+              onChosen: audio.correct,
+            ),
             const Divider(),
             toggle(
               'voiceOn',
@@ -75,13 +83,21 @@ class SoundSettingsCard extends ConsumerWidget {
                 _VoiceRow(language: language, onTest: () => sample(language)),
             ],
             const Divider(),
-            _Volume(
-              key: const ValueKey('effectsVolume'),
-              label: strings.effectsVolume,
-              value: settings.effectsVolume,
-              onChanged: (v) => notifier.setSound(effectsVolume: v),
-              onChosen: audio.correct,
+            toggle(
+              'effectsOn',
+              strings.effects,
+              settings.effectsOn,
+              (on) => notifier.setSound(effectsOn: on),
+              strings.effectsHint,
             ),
+            if (settings.effectsOn)
+              _Volume(
+                key: const ValueKey('effectsVolume'),
+                label: strings.effectsVolume,
+                value: settings.effectsVolume,
+                onChanged: (v) => notifier.setSound(effectsVolume: v),
+                onChosen: audio.correct,
+              ),
             const Divider(),
             toggle(
               'musicOn',

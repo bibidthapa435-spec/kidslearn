@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/l10n/strings.dart';
+import '../../../core/services/sound_effect.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/menu_widgets.dart';
 import '../../content/data/catalog.dart';
@@ -31,12 +32,38 @@ LearningItem _bare(LearningItem item) {
   );
 }
 
+/// The youngest find one missing letter, and older children build the word.
+List<MenuOption> spellOptions(LearningLevel level, Strings strings) {
+  const color = Color(0xFFB4570B);
+  final young = level == LearningLevel.nursery;
+  return [
+    for (final (id, language, letters) in const [
+      (ActivityIds.spellEnglish, AppLanguage.english, 'ABC'),
+      (ActivityIds.spellNepali, AppLanguage.nepali, 'कखग'),
+    ])
+      MenuOption(
+        key: ValueKey(id),
+        label: '${strings.buildWord} $letters',
+        picture: '🧩',
+        color: color,
+        builder: (_) => SpellScreen(
+          progressId: id,
+          title: '${strings.buildWord} $letters',
+          color: color,
+          words: spellWords(language, level),
+          gaps: young ? 1 : null,
+          extraLetters: level == LearningLevel.lkg ? 0 : 2,
+          language: language,
+        ),
+      ),
+  ];
+}
+
 List<MenuOption> gameOptions(LearningLevel level, Strings strings) {
   final findColor = AppColors.category(LearningCategory.shapes);
   final memoryColor = AppColors.category(LearningCategory.colors);
   final balloonColor = AppColors.category(LearningCategory.nepaliLetters);
   const musicColor = Color(0xFF0E7490);
-  const spellColor = Color(0xFFB4570B);
   return [
     MenuOption(
       key: const ValueKey(ActivityIds.findIt),
@@ -64,6 +91,7 @@ List<MenuOption> gameOptions(LearningLevel level, Strings strings) {
         ],
         choices: choicesFor(level),
         language: strings.language,
+        tune: SoundEffect.victory,
       ),
     ),
     MenuOption(
@@ -94,6 +122,7 @@ List<MenuOption> gameOptions(LearningLevel level, Strings strings) {
           LearningLevel.ukg => 6,
         },
         language: strings.language,
+        tune: SoundEffect.victory,
       ),
     ),
     MenuOption(
@@ -103,25 +132,7 @@ List<MenuOption> gameOptions(LearningLevel level, Strings strings) {
       color: musicColor,
       builder: (_) => const XylophoneScreen(color: musicColor),
     ),
-    if (level.includes(LearningLevel.lkg))
-      for (final (id, language, letters) in const [
-        (ActivityIds.spellEnglish, AppLanguage.english, 'ABC'),
-        (ActivityIds.spellNepali, AppLanguage.nepali, 'कखग'),
-      ])
-        MenuOption(
-          key: ValueKey(id),
-          label: '${strings.buildWord} $letters',
-          picture: letters,
-          color: spellColor,
-          builder: (_) => SpellScreen(
-            progressId: id,
-            title: '${strings.buildWord} $letters',
-            color: spellColor,
-            words: spellWords(language, level),
-            extraLetters: level == LearningLevel.ukg ? 2 : 0,
-            language: language,
-          ),
-        ),
+    ...spellOptions(level, strings),
     MenuOption(
       key: const ValueKey(ActivityIds.memoryMatch),
       label: strings.memoryMatch,

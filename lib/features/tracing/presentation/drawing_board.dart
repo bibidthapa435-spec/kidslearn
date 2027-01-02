@@ -45,6 +45,34 @@ class DrawingController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Draws every stroke so far on a board of [size].
+  void paint(Canvas canvas, Size size) {
+    final (scale, shift) = fit(size);
+    canvas
+      ..save()
+      ..translate(shift.dx, shift.dy)
+      ..scale(scale);
+    for (final stroke in strokes) {
+      final paint = Paint()
+        ..color = stroke.color ?? const Color(0xFF000000)
+        ..blendMode = stroke.color == null ? BlendMode.clear : BlendMode.srcOver
+        ..strokeWidth = stroke.width
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      final points = stroke.points;
+      if (points.length == 1) {
+        canvas.drawCircle(points.first, stroke.width / 2, paint);
+        continue;
+      }
+      final path = Path()..moveTo(points.first.dx, points.first.dy);
+      for (final point in points.skip(1)) {
+        path.lineTo(point.dx, point.dy);
+      }
+      canvas.drawPath(path, paint..style = PaintingStyle.stroke);
+    }
+    canvas.restore();
+  }
+
   void undo() {
     if (strokes.isEmpty) return;
     strokes.removeLast();
@@ -64,7 +92,7 @@ class DrawingBoard extends StatefulWidget {
     required this.controller,
     required this.color,
     required this.strokeWidth,
-    this.background,
+    this.letter,
     this.onStart,
     this.onMove,
     this.onEnd,
@@ -73,7 +101,9 @@ class DrawingBoard extends StatefulWidget {
   final DrawingController controller;
   final Color? color;
   final double strokeWidth;
-  final CustomPainter? background;
+
+  /// Draws the board instead: a letter to fill. Its paper is clear.
+  final CustomPainter? letter;
   final ValueChanged<Offset>? onStart;
   final ValueChanged<Offset>? onMove;
   final VoidCallback? onEnd;
@@ -116,14 +146,11 @@ class _DrawingBoardState extends State<DrawingBoard> {
     child: ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: ColoredBox(
-        color: Colors.white,
-        child: CustomPaint(
-          painter: widget.background,
-          child: RepaintBoundary(
-            child: CustomPaint(
-              painter: _StrokesPainter(widget.controller),
-              child: const SizedBox.expand(),
-            ),
+        color: widget.letter == null ? Colors.white : Colors.transparent,
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: widget.letter ?? _StrokesPainter(widget.controller),
+            child: const SizedBox.expand(),
           ),
         ),
       ),
@@ -140,28 +167,7 @@ class _StrokesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // A layer of its own lets the eraser remove strokes but not the paper.
     canvas.saveLayer(Offset.zero & size, Paint());
-    final (scale, shift) = controller.fit(size);
-    canvas
-      ..translate(shift.dx, shift.dy)
-      ..scale(scale);
-    for (final stroke in controller.strokes) {
-      final paint = Paint()
-        ..color = stroke.color ?? const Color(0xFF000000)
-        ..blendMode = stroke.color == null ? BlendMode.clear : BlendMode.srcOver
-        ..strokeWidth = stroke.width
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round;
-      final points = stroke.points;
-      if (points.length == 1) {
-        canvas.drawCircle(points.first, stroke.width / 2, paint);
-        continue;
-      }
-      final path = Path()..moveTo(points.first.dx, points.first.dy);
-      for (final point in points.skip(1)) {
-        path.lineTo(point.dx, point.dy);
-      }
-      canvas.drawPath(path, paint..style = PaintingStyle.stroke);
-    }
+    controller.paint(canvas, size);
     canvas.restore();
   }
 

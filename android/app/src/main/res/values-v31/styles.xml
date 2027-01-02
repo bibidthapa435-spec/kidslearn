@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- From Android 12 the phone itself shows the icon while an app starts.
-         The sky behind it leads into the loading picture. -->
+         The white behind it leads into the loading screen. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
-        <item name="android:windowSplashScreenBackground">@color/launch_sky</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_white</item>
     </style>
 </resources>

@@ -25,6 +25,11 @@ class FakeAudio implements AudioOutput {
   final effects = <SoundEffect>[];
 
   final volumes = <double>[];
+  final effectVolumes = <double>[];
+  final clips = <String?>[];
+  final animals = <String>[];
+  int hushes = 0;
+  bool disposed = false;
 
   /// Each change to the music: its volume, or null for paused.
   final musicLog = <double?>[];
@@ -41,9 +46,11 @@ class FakeAudio implements AudioOutput {
     AppLanguage language, {
     double volume = 1,
     bool slow = false,
+    String? clip,
   }) async {
     if (broken) throw StateError('no voice');
     spoken.add((text, language));
+    clips.add(clip);
     heard.add(text);
     volumes.add(volume);
     await talking?.future;
@@ -51,9 +58,26 @@ class FakeAudio implements AudioOutput {
 
   @override
   Future<void> play(SoundEffect effect, double volume) async {
+    if (broken) throw StateError('no speaker');
     effects.add(effect);
+    effectVolumes.add(volume);
     heard.add(effect);
   }
+
+  @override
+  Future<void> animal(String name, double volume) async {
+    animals.add(name);
+    heard.add('the voice of $name');
+  }
+
+  @override
+  Future<void> preload() async {}
+
+  @override
+  Future<void> hush() async => hushes++;
+
+  @override
+  Future<void> dispose() async => disposed = true;
 
   @override
   Future<void> music(double? volume) async => musicLog.add(volume);

@@ -70,6 +70,8 @@ class LearningItem {
     required this.visual,
     String? spokenEnglish,
     String? spokenNepali,
+    this.clip,
+    this.animal,
   }) : spokenEnglish = spokenEnglish ?? english,
        spokenNepali = spokenNepali ?? nepali;
 
@@ -80,18 +82,28 @@ class LearningItem {
   final String spokenEnglish;
   final String spokenNepali;
 
-  /// How a teacher says a letter while showing it: "This is A. A for Apple."
+  /// The name of its recordings in `assets/audio/narration/`, such as
+  /// `ne_number_1.mp3`. Where there is none, the phone's own voice speaks.
+  final String? clip;
+
+  /// The name of its voice in `assets/audio/animals/`, for an animal.
+  final String? animal;
+
+  /// How a teacher says a letter while showing it: "A for Apple."
   /// Anything else is just named. Games ask with the shorter words above.
   String get lessonEnglish => switch (visual) {
     LetterVisual(:final letter) when english.isNotEmpty =>
-      'This is $letter. $letter for $english.',
+      '$letter for $english.',
     LetterVisual(:final letter) => 'This is $letter.',
     _ => spokenEnglish,
   };
 
+  /// A Nepali letter is always said one way, "क, बाट कलम", because it has one
+  /// recording of its own.
   String get lessonNepali => switch (visual) {
-    LetterVisual(:final letter) when nepali != letter =>
-      'यो $letter हो। $letter, $nepali।',
+    LetterVisual(:final letter) when letter.codeUnitAt(0) > 0x7F =>
+      spokenNepali,
+    LetterVisual(:final letter) when nepali != letter => '$letter, बाट $nepali',
     LetterVisual(:final letter) => 'यो $letter हो।',
     _ => spokenNepali,
   };

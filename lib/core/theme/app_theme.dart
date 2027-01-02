@@ -10,6 +10,8 @@ abstract final class AppColors {
   static const paper = Color(0xFFFFF8EC);
   static const ink = Color(0xFF3A2E39);
   static const primary = Color(0xFFC94A22);
+  static const navy = Color(0xFF17217F);
+  static const blue = Color(0xFF1677F2);
   static const star = Color(0xFFF2A900);
 
   /// Cheerful colours taken in turn, so that neighbours never match.

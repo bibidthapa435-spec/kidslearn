@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sano_sathi/app/app.dart';
 import 'package:sano_sathi/core/services/audio_output.dart';
+import 'package:sano_sathi/core/services/sound_library.dart';
 import 'package:sano_sathi/features/content/domain/learning_level.dart';
 import 'package:sano_sathi/features/home/presentation/home_sections.dart';
 import 'package:sano_sathi/features/profile/domain/child_profile.dart';
@@ -15,6 +16,10 @@ const _child = ChildProfile(
   avatar: '🐼',
   level: LearningLevel.nursery,
 );
+
+/// Without the app's recordings, so that the phone's own voice is used.
+DeviceAudioOutput _output() =>
+    DeviceAudioOutput(library: SoundLibrary(() async => []));
 
 /// Stands in for the phone's speech engine, which answers after a delay.
 class _Engine {
@@ -80,7 +85,7 @@ void main() {
   group('speech on the device', () {
     test('of two quick taps, the last is spoken in its own voice', () async {
       final engine = _Engine({'ne-NP', 'en-GB'});
-      final output = DeviceAudioOutput();
+      final output = _output();
       await Future.wait([
         output.speak('स्याउ', AppLanguage.nepali),
         output.speak('Apple', AppLanguage.english),
@@ -90,7 +95,7 @@ void main() {
 
     test('a stop cancels a word that is still being prepared', () async {
       final engine = _Engine({'en-IN'});
-      final output = DeviceAudioOutput();
+      final output = _output();
       await Future.wait([
         output.speak('Apple', AppLanguage.english),
         output.stop(),
@@ -100,13 +105,13 @@ void main() {
 
     test('Nepali falls back to a Hindi voice, then to silence', () async {
       var engine = _Engine({'hi-IN'});
-      var output = DeviceAudioOutput();
+      var output = _output();
       expect(await output.findVoice(AppLanguage.nepali), VoiceMatch.similar);
       await output.speak('स्याउ', AppLanguage.nepali);
       expect(engine.spoken, [('स्याउ', 'hi-IN')]);
 
       engine = _Engine({'en-IN'});
-      output = DeviceAudioOutput();
+      output = _output();
       expect(await output.findVoice(AppLanguage.nepali), VoiceMatch.none);
       await output.speak('स्याउ', AppLanguage.nepali);
       expect(engine.spoken, isEmpty);
@@ -134,7 +139,7 @@ void main() {
           voice('clear', 'high'),
         ],
       );
-      final output = DeviceAudioOutput();
+      final output = _output();
       expect(await output.findVoice(AppLanguage.nepali), VoiceMatch.own);
       await output.speak('स्याउ', AppLanguage.nepali);
       expect(engine.chosen, 'clear');
@@ -160,7 +165,7 @@ void main() {
             for (final name in names) {'name': name, 'locale': 'en-US'},
           ],
         );
-        await DeviceAudioOutput().speak('Apple', AppLanguage.english);
+        await _output().speak('Apple', AppLanguage.english);
         expect(engine.chosen, best);
         expect(engine.pitch, greaterThan(1.1));
       }
@@ -174,14 +179,14 @@ void main() {
           {'name': 'Sagar', 'locale': 'ne-NP'},
         ],
       );
-      await DeviceAudioOutput().speak('स्याउ', AppLanguage.nepali);
+      await _output().speak('स्याउ', AppLanguage.nepali);
       expect(engine.chosen, 'Sagar');
     });
 
     test('speaking lasts until the phone has finished the word', () async {
       final engine = _Engine({'en-IN'})..finishes = false;
       var done = false;
-      final word = DeviceAudioOutput()
+      final word = _output()
           .speak('Apple', AppLanguage.english)
           .then((_) => done = true);
       await Future<void>.delayed(const Duration(milliseconds: 200));
@@ -194,7 +199,7 @@ void main() {
 
   test('voices that load late are not reported as missing', () async {
     final engine = _Engine({});
-    final check = DeviceAudioOutput().findVoice(AppLanguage.english);
+    final check = _output().findVoice(AppLanguage.english);
     await Future<void>.delayed(const Duration(milliseconds: 300));
     engine.voices.add('en-GB');
     expect(await check, VoiceMatch.own);

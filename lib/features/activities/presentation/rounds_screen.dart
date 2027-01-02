@@ -74,12 +74,18 @@ class _RoundsScreenState extends ConsumerState<RoundsScreen> {
     ).build(widget.activity, widget.step);
     _index = 0;
     _solved = _mistake = _finished = false;
-    _ask();
+    _show();
   }
 
   void _say(Say say) => _audio.speak(say.of(widget.language), widget.language);
 
   void _ask() => _say(_round.instruction);
+
+  /// A new question pops up, and is asked.
+  void _show() {
+    _audio.play(SoundEffect.question);
+    _ask();
+  }
 
   void _onMistake() {
     setState(() => _mistake = true);
@@ -112,12 +118,17 @@ class _RoundsScreenState extends ConsumerState<RoundsScreen> {
       _index++;
       _solved = _mistake = false;
     });
-    _ask();
+    _show();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_finished) return FinishedView(onAgain: () => setState(_start));
+    if (_finished) {
+      return FinishedView(
+        tune: SoundEffect.level,
+        onAgain: () => setState(_start),
+      );
+    }
     final strings = ref.watch(stringsProvider);
     return Scaffold(
       body: SafeArea(

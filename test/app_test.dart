@@ -27,7 +27,7 @@ LearningSet _set(String id) => Catalog.sets.singleWhere((s) => s.id == id);
 /// Welcome to Home, then through one whole set of cards.
 Future<void> _wholeJourney(WidgetTester tester, Harness app) async {
   await tester.pumpWidget(app.wrap(const SanoSathiApp()));
-  await tapOn(tester, find.text('सुरु गरौँ'));
+  await tapOn(tester, find.text('Start'));
   await tapOn(tester, find.text('English'));
   await tapOn(tester, find.byKey(const ValueKey('🐯')));
   await tester.ensureVisible(find.byType(TextField));
@@ -71,7 +71,7 @@ void main() {
     expect(find.byType(SplashScreen), findsOneWidget);
     expect(app.audio.effects, [SoundEffect.welcome]);
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    expect(find.text('सुरु गरौँ'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
   });
 
   testWidgets('onboarding saves the child and a finished set earns a star', (
@@ -120,7 +120,7 @@ void main() {
           ),
         );
         for (var i = 1; i < set.items.length; i++) {
-          await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+          await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
           await tester.pumpAndSettle();
         }
         expect(tester.takeException(), isNull, reason: '${set.id} $language');
@@ -135,12 +135,9 @@ void main() {
     await tester.pumpWidget(
       app.wrap(MaterialApp(home: CardSetScreen(set: _set('english_a')))),
     );
-    expect(app.audio.spoken.single, (
-      'This is A. A for Apple.',
-      AppLanguage.english,
-    ));
+    expect(app.audio.spoken.single, ('A for Apple.', AppLanguage.english));
     await tapOn(tester, find.text('स्याउ'));
-    expect(app.audio.spoken.last, ('यो A हो। A, स्याउ।', AppLanguage.nepali));
+    expect(app.audio.spoken.last, ('A, बाट स्याउ', AppLanguage.nepali));
   });
 
   testWidgets('mute silences speech and effects', (tester) async {
@@ -218,7 +215,7 @@ void main() {
     useScreen(tester, const Size(400, 850));
     final app = Harness();
     await tester.pumpWidget(app.wrap(const SanoSathiApp()));
-    await tapOn(tester, find.text('सुरु गरौँ'));
+    await tapOn(tester, find.text('Start'));
     await tapOn(tester, find.text('English'));
     await tapOn(tester, find.text('Next'));
     expect(find.text('Pick a class'), findsOneWidget);

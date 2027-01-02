@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/strings_provider.dart';
+import '../../../core/services/sound_effect.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/menu_widgets.dart';
@@ -86,6 +87,7 @@ class CategoryScreen extends ConsumerWidget {
                     label: '$name ${index + 1}',
                     child: TapCard(
                       key: ValueKey(set.id),
+                      sound: SoundEffect.navigate,
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute<void>(

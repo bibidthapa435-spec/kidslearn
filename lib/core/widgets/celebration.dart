@@ -84,10 +84,13 @@ class _Paper extends CustomPainter {
 
 /// The child's friend, jumping for joy a few times.
 class DancingFriend extends StatelessWidget {
-  const DancingFriend(this.avatar, {super.key, required this.size});
+  const DancingFriend(this.avatar, {super.key, required this.size, this.child});
 
   final String avatar;
   final double size;
+
+  /// Dances instead of the [avatar].
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -99,6 +102,6 @@ class DancingFriend extends StatelessWidget {
       offset: Offset(0, -sin(t * pi * 5).abs() * size * 0.25),
       child: Transform.rotate(angle: sin(t * pi * 10) * 0.12, child: child),
     ),
-    child: EmojiPicture(avatar, size: size),
+    child: child ?? EmojiPicture(avatar, size: size),
   );
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/strings_provider.dart';
+import '../services/sound_effect.dart';
 import '../theme/app_theme.dart';
 import 'child_widgets.dart';
 import 'motion.dart';
@@ -33,6 +34,7 @@ class MenuTile extends StatelessWidget {
   Widget build(BuildContext context) => TapCard(
     color: color,
     gradient: AppColors.glossy(color),
+    sound: SoundEffect.navigate,
     onTap: onTap,
     child: Column(
       children: [
@@ -98,6 +100,7 @@ class ScreenHeader extends ConsumerWidget {
         RoundButton(
           label: ref.watch(stringsProvider).back,
           icon: Icons.arrow_back_rounded,
+          sound: SoundEffect.back,
           onPressed: () => Navigator.pop(context),
         ),
         const SizedBox(width: 16),
@@ -105,7 +108,7 @@ class ScreenHeader extends ConsumerWidget {
           child: Text(
             title,
             style: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(color: color),
+                ?.copyWith(color: color, locale: const Locale('ne')),
           ),
         ),
       ],

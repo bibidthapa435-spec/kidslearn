@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sano_sathi/app/app.dart';
-import 'package:sano_sathi/core/services/audio_output.dart';
 import 'package:sano_sathi/core/services/audio_service.dart';
 import 'package:sano_sathi/core/widgets/finished_view.dart';
 import 'package:sano_sathi/features/content/data/catalog.dart';
@@ -73,9 +72,9 @@ void main() {
     ) async {
       audio.welcome(afterTouch: true);
       expect(out.effects, isEmpty);
-      audio
-        ..tap()
-        ..tap();
+      audio.tap();
+      await tester.pump(const Duration(milliseconds: 200));
+      audio.tap();
       expect(out.effects, [SoundEffect.welcome, SoundEffect.tap]);
       audio.dispose();
     });
@@ -110,12 +109,12 @@ void main() {
     testWidgets(
       'a finished activity celebrates, then gives its star or badge',
       (tester) async {
-        audio.finished(newBadge: false);
+        audio.finished();
         expect(out.effects, [SoundEffect.finish]);
         await tester.pump(const Duration(seconds: 2));
         expect(out.effects, [SoundEffect.finish, SoundEffect.star]);
         out.effects.clear();
-        audio.finished(newBadge: true);
+        audio.finished(rewards: [SoundEffect.badge]);
         await tester.pump(const Duration(seconds: 3));
         expect(out.effects, [SoundEffect.finish, SoundEffect.badge]);
       },
@@ -179,7 +178,7 @@ void main() {
       audio
         ..tap()
         ..correct()
-        ..finished(newBadge: true)
+        ..finished()
         ..speak('Apple', AppLanguage.english);
       expect(out.heard, isEmpty);
       expect(out.musicLog.last, isNull);
@@ -211,11 +210,14 @@ void main() {
         (fresh.voiceOn, fresh.musicOn, fresh.voiceVolume),
         (true, true, 1),
       );
+      expect((fresh.effectsOn, fresh.masterVolume), (true, 1));
       await store.save(
         const AppSettings(
+          effectsOn: false,
           voiceOn: false,
           slowVoice: true,
           musicOn: false,
+          masterVolume: 0.8,
           voiceVolume: 0.4,
           effectsVolume: 0,
           musicVolume: 7,
@@ -226,6 +228,7 @@ void main() {
         (again.voiceOn, again.slowVoice, again.musicOn),
         (false, true, false),
       );
+      expect((again.effectsOn, again.masterVolume), (false, 0.8));
       expect(
         (again.voiceVolume, again.effectsVolume, again.musicVolume),
         (0.4, 0, 0.6),
@@ -242,14 +245,10 @@ void main() {
 
   test('every sound has its file', () {
     for (final name in [
-      for (final effect in SoundEffect.values) effect.name,
-      'music',
+      for (final effect in SoundEffect.values) '${effect.file}.wav',
+      'music/background.mp3',
     ]) {
-      expect(
-        File('assets/sounds/$name.wav').existsSync(),
-        isTrue,
-        reason: name,
-      );
+      expect(File('assets/audio/$name').existsSync(), isTrue, reason: name);
     }
   });
 
@@ -330,6 +329,7 @@ void main() {
       await tap('slowVoice');
       expect(app.settings.value.slowVoice, isTrue);
       for (final (key, read) in [
+        ('masterVolume', (AppSettings s) => s.masterVolume),
         ('voiceVolume', (AppSettings s) => s.voiceVolume),
         ('effectsVolume', (AppSettings s) => s.effectsVolume),
         ('musicVolume', (AppSettings s) => s.musicVolume),
@@ -349,6 +349,9 @@ void main() {
       await tap('musicOn');
       expect(app.settings.value.musicOn, isFalse);
       expect(find.byKey(const ValueKey('musicVolume')), findsNothing);
+      await tap('effectsOn');
+      expect(app.settings.value.effectsOn, isFalse);
+      expect(find.byKey(const ValueKey('effectsVolume')), findsNothing);
       await tap('voiceOn');
       expect(app.settings.value.voiceOn, isFalse);
       await tap('soundOn');

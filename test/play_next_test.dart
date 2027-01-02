@@ -153,8 +153,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     expect(
-      [for (final (text, _) in app.audio.spoken) text['This is '.length]]
-          .join(),
+      [for (final (text, _) in app.audio.spoken) text[0]].join(),
       'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
     );
     expect(find.byTooltip('सबै सुन'), findsOneWidget);
@@ -166,7 +165,7 @@ void main() {
     }
     await tester.tap(find.byKey(const ValueKey('letter_H')));
     await tester.pump(const Duration(seconds: 5));
-    expect(app.audio.spoken.last.$1, startsWith('This is H.'));
+    expect(app.audio.spoken.last.$1, startsWith('H for '));
     expect(app.audio.spoken.length, lessThanOrEqualTo(3));
   });
 }

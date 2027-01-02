@@ -7,9 +7,11 @@ class PrefsSettingsRepository implements SettingsRepository {
 
   static const _language = 'language';
   static const _soundOn = 'soundOn';
+  static const _effectsOn = 'effectsOn';
   static const _voiceOn = 'voiceOn';
   static const _slowVoice = 'slowVoice';
   static const _musicOn = 'musicOn';
+  static const _masterVolume = 'masterVolume';
   static const _voiceVolume = 'voiceVolume';
   static const _effectsVolume = 'effectsVolume';
   static const _musicVolume = 'musicVolume';
@@ -25,9 +27,11 @@ class PrefsSettingsRepository implements SettingsRepository {
             allowList: {
               _language,
               _soundOn,
+              _effectsOn,
               _voiceOn,
               _slowVoice,
               _musicOn,
+              _masterVolume,
               _voiceVolume,
               _effectsVolume,
               _musicVolume,
@@ -44,9 +48,11 @@ class PrefsSettingsRepository implements SettingsRepository {
         AppLanguage.values.asNameMap()[_prefs.getString(_language)] ??
         AppLanguage.nepali,
     soundOn: _prefs.getBool(_soundOn) ?? true,
+    effectsOn: _prefs.getBool(_effectsOn) ?? true,
     voiceOn: _prefs.getBool(_voiceOn) ?? true,
     slowVoice: _prefs.getBool(_slowVoice) ?? false,
     musicOn: _prefs.getBool(_musicOn) ?? true,
+    masterVolume: _volume(_masterVolume, 1),
     voiceVolume: _volume(_voiceVolume, 1),
     effectsVolume: _volume(_effectsVolume, 0.6),
     musicVolume: _volume(_musicVolume, 0.6),
@@ -70,9 +76,11 @@ class PrefsSettingsRepository implements SettingsRepository {
   Future<void> save(AppSettings settings) async {
     await _prefs.setString(_language, settings.language.name);
     await _prefs.setBool(_soundOn, settings.soundOn);
+    await _prefs.setBool(_effectsOn, settings.effectsOn);
     await _prefs.setBool(_voiceOn, settings.voiceOn);
     await _prefs.setBool(_slowVoice, settings.slowVoice);
     await _prefs.setBool(_musicOn, settings.musicOn);
+    await _prefs.setDouble(_masterVolume, settings.masterVolume);
     await _prefs.setDouble(_voiceVolume, settings.voiceVolume);
     await _prefs.setDouble(_effectsVolume, settings.effectsVolume);
     await _prefs.setDouble(_musicVolume, settings.musicVolume);

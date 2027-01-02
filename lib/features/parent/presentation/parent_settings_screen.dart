@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/services/audio_service.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/menu_widgets.dart';
 import '../../content/domain/learning_level.dart';
@@ -122,6 +123,7 @@ class ParentSettingsScreen extends ConsumerWidget {
     WidgetRef ref,
     ParentStrings strings,
   ) async {
+    final audio = ref.read(audioServiceProvider)..tap();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => Theme(
@@ -132,7 +134,10 @@ class ParentSettingsScreen extends ConsumerWidget {
           content: Text(strings.resetBody),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context, false),
+              onPressed: () {
+                audio.play(SoundEffect.back);
+                Navigator.pop(context, false);
+              },
               child: Text(strings.cancel),
             ),
             FilledButton(
@@ -140,7 +145,10 @@ class ParentSettingsScreen extends ConsumerWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: ParentColors.danger,
               ),
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () {
+                audio.play(SoundEffect.clear);
+                Navigator.pop(context, true);
+              },
               child: Text(strings.reset),
             ),
           ],
@@ -154,7 +162,7 @@ class ParentSettingsScreen extends ConsumerWidget {
   }
 }
 
-class _Choices<T> extends StatelessWidget {
+class _Choices<T> extends ConsumerWidget {
   const _Choices({
     required this.options,
     required this.selected,
@@ -166,14 +174,17 @@ class _Choices<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) => Wrap(
+  Widget build(BuildContext context, WidgetRef ref) => Wrap(
     spacing: 8,
     children: [
       for (final MapEntry(key: value, value: label) in options.entries)
         ChoiceChip(
           label: Text(label),
           selected: value == selected,
-          onSelected: (_) => onSelected(value),
+          onSelected: (_) {
+            ref.read(audioServiceProvider).play(SoundEffect.toggle);
+            onSelected(value);
+          },
         ),
     ],
   );
@@ -198,6 +209,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   void _save() {
+    ref.read(audioServiceProvider).tap();
     ref
         .read(profileProvider.notifier)
         .setProfile(
@@ -236,7 +248,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   showCheckmark: false,
                   label: Text(avatar, style: const TextStyle(fontSize: 32)),
                   selected: avatar == _avatar,
-                  onSelected: (_) => setState(() => _avatar = avatar),
+                  onSelected: (_) {
+                    ref.read(audioServiceProvider).play(SoundEffect.select);
+                    setState(() => _avatar = avatar);
+                  },
                 ),
             ],
           ),

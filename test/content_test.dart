@@ -63,12 +63,12 @@ void main() {
 
   test('letters are taught the way a teacher says them', () {
     final a = _items(LearningCategory.englishLetters, LearningLevel.ukg).first;
-    expect(a.lessonEnglish, 'This is A. A for Apple.');
+    expect(a.lessonEnglish, 'A for Apple.');
     final ka = _items(
       LearningCategory.nepaliLetters,
       LearningLevel.ukg,
     ).firstWhere((item) => item.id == 'nepali_क');
-    expect(ka.lessonNepali, startsWith('यो क हो। क, '));
+    expect(ka.lessonNepali, 'क, बाट कलम');
   });
 
   test('number names', () {

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/services/audio_output.dart';
 import '../core/services/audio_service.dart';
+import '../core/services/sound_navigator_observer.dart';
 import '../core/storage/app_storage.dart';
 import '../core/theme/app_theme.dart';
 import '../features/garden/presentation/garden_notifier.dart';
@@ -92,6 +93,7 @@ class SanoSathiApp extends ConsumerWidget {
       title: 'Sano Sathi',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      navigatorObservers: [ref.watch(soundNavigatorObserverProvider)],
       builder: (_, child) => BreakReminder(child: child!),
       home: profile == null
           ? const WelcomeScreen()

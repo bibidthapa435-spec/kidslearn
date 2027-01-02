@@ -93,6 +93,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // The word comes after the pop of a new question.
+      await tester.pump(const Duration(milliseconds: 200));
       Finder tile(String letter) => find.bySemanticsLabel(letter);
       expect(app.audio.spoken.last.$1, 'cat');
 
@@ -110,6 +112,95 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       expect(find.byType(FinishedView), findsOneWidget);
+    });
+  });
+
+  group('Build a Word by dragging', () {
+    Future<Harness> open(WidgetTester tester, {int? gaps}) async {
+      useScreen(tester, const Size(375, 812));
+      final app = Harness();
+      await tester.pumpWidget(
+        app.wrap(
+          MaterialApp(
+            home: SpellScreen(
+              progressId: ActivityIds.spellEnglish,
+              title: 'ABC',
+              color: Colors.teal,
+              words: const [(word: 'CAT', picture: '🐈')],
+              gaps: gaps,
+              extraLetters: gaps == null ? 0 : 2,
+              language: AppLanguage.english,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    Future<void> drag(WidgetTester tester, Finder from, Offset to) async {
+      final start = tester.getCenter(from);
+      final finger = await tester.startGesture(start);
+      for (var i = 1; i <= 8; i++) {
+        await finger.moveTo(Offset.lerp(start, to, i / 8)!);
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await finger.up();
+      await tester.pumpAndSettle();
+    }
+
+    Offset slot(WidgetTester tester, int i) =>
+        tester.getCenter(find.byKey(ValueKey('slot_$i')));
+
+    testWidgets('letters go in any order, each where it belongs', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      int count(SoundEffect effect) =>
+          app.audio.effects.where((e) => e == effect).length;
+
+      // Let go over nothing, and in the wrong place.
+      await drag(
+        tester,
+        find.bySemanticsLabel('T'),
+        tester.getCenter(find.byKey(const ValueKey('spellPicture'))),
+      );
+      expect(count(SoundEffect.wrong), 0);
+      await drag(tester, find.bySemanticsLabel('T'), slot(tester, 0));
+      expect(count(SoundEffect.wrong), 1);
+      expect(find.bySemanticsLabel('T'), findsOneWidget);
+
+      await drag(tester, find.bySemanticsLabel('T'), slot(tester, 2));
+      expect(count(SoundEffect.drop), 1);
+      expect(app.audio.spoken.last.$1, 'T');
+      expect(find.bySemanticsLabel('T'), findsNothing);
+      await drag(tester, find.bySemanticsLabel('C'), slot(tester, 0));
+      expect(app.progress.value.stars, 0);
+      await drag(tester, find.bySemanticsLabel('A'), slot(tester, 1));
+      expect(app.progress.value.stars, 1);
+    });
+
+    testWidgets('the youngest find the one missing letter', (tester) async {
+      final app = await open(tester, gaps: 1);
+      final missing = [
+        for (final letter in ['C', 'A', 'T'])
+          if (find.bySemanticsLabel(letter).evaluate().isNotEmpty) letter,
+      ];
+      expect(missing, hasLength(1));
+      await drag(
+        tester,
+        find.bySemanticsLabel(missing.single),
+        slot(tester, 'CAT'.indexOf(missing.single)),
+      );
+      expect(app.progress.value.stars, 1);
+    });
+
+    testWidgets('the friends hop when they are touched', (tester) async {
+      final app = await open(tester);
+      await tester.tap(find.byKey(const ValueKey('girl')));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(app.audio.effects, contains(SoundEffect.boing));
+      await tester.pumpAndSettle();
     });
   });
 

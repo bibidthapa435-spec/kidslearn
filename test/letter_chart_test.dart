@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sano_sathi/app/app.dart';
@@ -23,9 +26,9 @@ const _vowels = [
 
 Finder _letter(String letter) => find.byKey(ValueKey('letter_$letter'));
 
-/// The letter in "This is A." or "यो क हो।".
+/// The letter in "A for Apple." or "क, बाट कलम".
 String _taught(String text) =>
-    RegExp(r'^(?:This is |यो )(\S+?)(?:\.| हो)').firstMatch(text)![1]!;
+    RegExp(r'^(?:This is )?([^\s.,]+)').firstMatch(text)![1]!;
 
 void main() {
   for (final (name, size, scale) in [
@@ -64,6 +67,16 @@ void main() {
           for (final (text, _) in app.audio.spoken) _taught(text),
         ], letters);
         expect(app.audio.spoken.map((s) => s.$2).toSet(), {language});
+        // Each letter asks for the recording made for it, in the same order.
+        if (language == AppLanguage.nepali) {
+          final list = jsonDecode(
+            File('tool/nepali_letters.json').readAsStringSync(),
+          ) as List;
+          expect(
+            {for (final clip in app.audio.clips) 'ne_$clip.mp3'},
+            {for (final item in list) (item as Map)['file']},
+          );
+        }
         expect(app.progress.value.stars, 0);
       });
     }
@@ -84,13 +97,10 @@ void main() {
     await tapOn(tester, find.byKey(const ValueKey(HomeSection.englishLetters)));
     await tapOn(tester, find.byKey(const ValueKey('letterChart')));
     await tapOn(tester, _letter('C'));
-    expect(app.audio.spoken.last, (
-      'This is C. C for Cat.',
-      AppLanguage.english,
-    ));
+    expect(app.audio.spoken.last, ('C for Cat.', AppLanguage.english));
     expect(find.text('Cat'), findsOneWidget);
     await tapOn(tester, find.byKey(const ValueKey('chosenLetter')));
-    expect(app.audio.spoken.last.$1, 'This is C. C for Cat.');
+    expect(app.audio.spoken.last.$1, 'C for Cat.');
 
     await tapOn(tester, find.byTooltip('पछाडि'));
     await tapOn(tester, find.byKey(const ValueKey('english_a')));

@@ -75,8 +75,9 @@ Phone and Android version: ____________  Date: ____________
 **Sound**
 - [ ] English words are spoken clearly.
 - [ ] Nepali words are spoken. Note whether the voice is Nepali or Hindi: ______
-- [ ] Every sound plays and none is startling: tap, right, wrong, finish, star,
-      badge (at 5, 15, 30, 60, 100 and 200 stars).
+- [ ] Every sound in [SOUNDS.md](SOUNDS.md) plays and none is startling.
+- [ ] Fast taps never rattle or lag, and touch sounds come at once.
+- [ ] Main volume and the effects switch work.
 - [ ] Both voices sound young and friendly, not like a man. If not, note the
       phone model: ______
 - [ ] The loading picture appears without a white flash, and its bar fills.

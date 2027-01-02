@@ -20,11 +20,14 @@ String glyphOf(LearningItem item, AppLanguage language) =>
 
 /// A letter's true extent, and the points inside it once it fills the board.
 class GlyphShape {
-  const GlyphShape(this.ink, this.points);
+  const GlyphShape(this.ink, this.points, [this.dots = const []]);
 
   /// Where the letter sits before enlarging, in a [traceBox] square.
   final Rect ink;
   final List<Point<double>> points;
+
+  /// Along the middle of its lines, to show a child the way.
+  final List<Point<double>> dots;
 }
 
 /// Share of the board that a letter's longer side fills.
@@ -40,14 +43,25 @@ void paintGlyph(
   Color color,
   double side, {
   Rect? ink,
+  double? edge,
 }) {
+  // With [edge], only a rim of that width is drawn.
+  final rim = edge == null
+      ? null
+      : (Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = edge);
   final text = TextPainter(
     text: TextSpan(
       text: glyph,
       style: TextStyle(
+        locale: const Locale('ne'),
         fontSize: 160,
         fontWeight: FontWeight.w700,
-        color: color,
+        color: rim == null ? color : null,
+        foreground: rim,
       ),
     ),
     textDirection: TextDirection.ltr,
@@ -99,10 +113,46 @@ Future<GlyphShape?> measureGlyph(String glyph) async {
   );
   final zoom = _zoomFor(ink);
   const middle = Offset(traceBox / 2, traceBox / 2);
-  return GlyphShape(ink, [
-    for (final p in inside)
+  List<Point<double>> enlarged(Iterable<Offset> points) => [
+    for (final p in points)
       if ((p - ink.center) * zoom + middle case final q) Point(q.dx, q.dy),
-  ]);
+  ];
+  return GlyphShape(ink, enlarged(inside), enlarged(_middles(inside, zoom)));
+}
+
+/// Points along the middle of the lines of a letter, evenly spaced. [inside]
+/// is a grid of points three apart.
+List<Offset> _middles(List<Offset> inside, double zoom) {
+  final depth = {for (final p in inside) p: 1};
+  // Each round peels one layer off the letter, so the middle lasts longest.
+  for (var layer = 1; ; layer++) {
+    final deeper = [
+      for (final MapEntry(key: p, value: d) in depth.entries)
+        if (d == layer &&
+            [
+              for (final step in const [
+                Offset(3, 0),
+                Offset(-3, 0),
+                Offset(0, 3),
+                Offset(0, -3),
+              ])
+                depth[p + step] ?? 0,
+            ].every((d) => d >= layer))
+          p,
+    ];
+    if (deeper.isEmpty) break;
+    for (final p in deeper) {
+      depth[p] = layer + 1;
+    }
+  }
+  final deepest = depth.keys.toList()
+    ..sort((a, b) => depth[b]!.compareTo(depth[a]!));
+  final kept = <Offset>[];
+  for (final p in deepest) {
+    if (depth[p]! < 2) break;
+    if (kept.every((k) => (k - p).distance * zoom > 15)) kept.add(p);
+  }
+  return kept;
 }
 
 final glyphMeasurerProvider = Provider<Future<GlyphShape?> Function(String)>(

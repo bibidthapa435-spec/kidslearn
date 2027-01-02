@@ -8,6 +8,7 @@ import '../../features/content/domain/learning_item.dart';
 import '../../features/garden/presentation/garden_notifier.dart';
 import '../../features/garden/presentation/garden_screen.dart';
 import '../../features/progress/presentation/progress_notifier.dart';
+import '../../features/progress/presentation/reward_sounds.dart';
 import '../../features/profile/presentation/profile_notifier.dart';
 import 'celebration.dart';
 import 'child_widgets.dart';
@@ -15,9 +16,16 @@ import 'menu_widgets.dart';
 
 /// The celebration shown when something is finished.
 class FinishedView extends ConsumerStatefulWidget {
-  const FinishedView({super.key, required this.onAgain});
+  const FinishedView({
+    super.key,
+    required this.onAgain,
+    this.tune = SoundEffect.finish,
+  });
 
   final VoidCallback onAgain;
+
+  /// Something bigger than a set of cards or questions has a bigger tune.
+  final SoundEffect tune;
 
   @override
   ConsumerState<FinishedView> createState() => _FinishedViewState();
@@ -31,7 +39,8 @@ class _FinishedViewState extends ConsumerState<FinishedView> {
     ref
         .read(audioServiceProvider)
         .finished(
-          newBadge: ref.read(newBadgeProvider) != null,
+          tune: widget.tune,
+          rewards: ref.read(rewardSoundsProvider),
           praise: (
             strings.praises[ref.read(progressProvider).stars %
                 strings.praises.length],
@@ -72,6 +81,7 @@ class _FinishedViewState extends ConsumerState<FinishedView> {
             label: strings.again,
             icon: Icons.replay_rounded,
             color: AppColors.category(LearningCategory.shapes),
+            sound: SoundEffect.play,
             onPressed: widget.onAgain,
           ),
         ],
@@ -115,6 +125,7 @@ class _NewToy extends ConsumerWidget {
       child: TapCard(
         key: const ValueKey('newToy'),
         color: const Color(0xFFDDF3D0),
+        sound: SoundEffect.navigate,
         // Straight to the garden, and back to where the child was.
         onTap: () => openScreen(context, (_) => const GardenScreen()),
         child: Row(

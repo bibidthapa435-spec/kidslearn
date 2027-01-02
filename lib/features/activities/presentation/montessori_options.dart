@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/strings.dart';
 import '../../../core/l10n/strings_provider.dart';
+import '../../../core/services/sound_effect.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/menu_widgets.dart';
 import '../../content/data/catalog.dart';
@@ -81,6 +82,7 @@ Widget montessoriScreen(
           ],
           choices: choicesFor(step),
           language: strings.language,
+          tune: SoundEffect.level,
         )
       : RoundsScreen(
           activity: activity,

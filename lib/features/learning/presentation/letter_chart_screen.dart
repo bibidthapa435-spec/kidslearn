@@ -73,6 +73,7 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
   Future<void> _speak() => _audio.speak(
     _nepali ? _item.lessonNepali : _item.lessonEnglish,
     _nepali ? AppLanguage.nepali : AppLanguage.english,
+    clip: _item.clip,
   );
 
   void _choose(LearningItem item) {
@@ -139,6 +140,7 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
                         : Icons.play_arrow_rounded,
                     color: color,
                     filled: true,
+                    sound: _playing ? SoundEffect.tap : SoundEffect.play,
                     onPressed: _playAll,
                   ),
                   const SizedBox(width: 16),
@@ -258,6 +260,7 @@ class _LetterChartScreenState extends ConsumerState<LetterChartScreen> {
       selected: chosen,
       child: TapCard(
         key: ValueKey('letter_${_letterOf(item)}'),
+        sound: SoundEffect.select,
         padding: const EdgeInsets.all(6),
         color: chosen ? color : Colors.white,
         onTap: () => _choose(item),

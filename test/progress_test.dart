@@ -52,7 +52,7 @@ void main() {
         {for (final option in gameOptions(level, strings)) option.key},
       );
     }
-    expect(phonicsOptions(LearningLevel.ukg, strings), hasLength(3));
+    expect(phonicsOptions(LearningLevel.ukg, strings), hasLength(5));
   });
 
   test('a new child has empty, not broken, progress', () {
@@ -106,7 +106,7 @@ void main() {
       expect(levels[LearningLevel.ukg]!.done, 0);
     }
     final games = _report(progress).areas[ActivityArea.games]!;
-    expect((games.done, games.total), (1, 4));
+    expect((games.done, games.total), (1, 6));
   });
 
   test('the week counts calendar days and ends today', () {

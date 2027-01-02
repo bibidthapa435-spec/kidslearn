@@ -1,15 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/services/audio_service.dart';
+import '../../../core/widgets/menu_widgets.dart';
 import '../../quiz/presentation/quiz_screen.dart' show randomProvider;
 import '../domain/parent_question.dart';
 import 'parent_dashboard_screen.dart';
+import 'parent_settings_screen.dart';
 import 'parent_strings.dart';
 import 'parent_widgets.dart';
 
 /// Asks for a sum before showing anything meant for adults.
 class ParentGateScreen extends ConsumerStatefulWidget {
-  const ParentGateScreen({super.key});
+  const ParentGateScreen({super.key, this.settings = false});
+
+  /// Goes on to the settings, with the dashboard behind them.
+  final bool settings;
 
   @override
   ConsumerState<ParentGateScreen> createState() => _ParentGateScreenState();
@@ -22,19 +28,26 @@ class _ParentGateScreenState extends ConsumerState<ParentGateScreen> {
 
   ParentQuestion _next() => ParentQuestion.random(ref.read(randomProvider));
 
+  void _play(SoundEffect effect) => ref.read(audioServiceProvider).play(effect);
+
   void _type(int digit) {
     setState(() {
       _typed += '$digit';
       _wrong = false;
     });
-    if (_typed.length < _question.answer.length) return;
+    if (_typed.length < _question.answer.length) return _play(SoundEffect.tap);
     if (_typed == _question.answer) {
+      _play(SoundEffect.navigate);
       Navigator.pushReplacement(
         context,
         MaterialPageRoute<void>(builder: (_) => const ParentDashboardScreen()),
       );
+      if (widget.settings) {
+        openScreen(context, (_) => const ParentSettingsScreen());
+      }
       return;
     }
+    _play(SoundEffect.locked);
     // A new sum each time, so tapping at random does not get there.
     setState(() {
       _question = _next();
@@ -96,9 +109,13 @@ class _ParentGateScreenState extends ConsumerState<ParentGateScreen> {
                   ),
                   _typed.isEmpty
                       ? null
-                      : () => setState(
-                          () => _typed = _typed.substring(0, _typed.length - 1),
-                        ),
+                      : () {
+                          _play(SoundEffect.undo);
+                          setState(
+                            () =>
+                                _typed = _typed.substring(0, _typed.length - 1),
+                          );
+                        },
                 ),
               ],
             ),

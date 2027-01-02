@@ -69,6 +69,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     _audio.speak(
       language == AppLanguage.nepali ? item.spokenNepali : item.spokenEnglish,
       language,
+      clip: item.clip,
     );
     if (result == Flip.mismatch) {
       _pause = Timer(
@@ -92,7 +93,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_finished) return FinishedView(onAgain: _again);
+    if (_finished) {
+      return FinishedView(tune: SoundEffect.victory, onAgain: _again);
+    }
     final strings = ref.watch(stringsProvider);
     return Scaffold(
       body: SafeArea(
@@ -157,6 +160,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       label: up ? name : '${strings.card} ${index + 1}',
       child: TapCard(
         key: ValueKey('card_$index'),
+        sound: SoundEffect.flip,
         color: _game.isMatched(index)
             ? const Color(0xFFCDEFC2)
             : up

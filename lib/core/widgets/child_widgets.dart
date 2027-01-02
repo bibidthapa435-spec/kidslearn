@@ -5,7 +5,7 @@ import '../services/audio_service.dart';
 import '../../features/settings/presentation/settings_notifier.dart';
 import '../theme/app_theme.dart';
 
-/// A large rounded card that clicks and dips when touched.
+/// A large rounded card that sounds and dips when touched.
 class TapCard extends ConsumerStatefulWidget {
   const TapCard({
     super.key,
@@ -14,6 +14,7 @@ class TapCard extends ConsumerStatefulWidget {
     this.color = Colors.white,
     this.gradient,
     this.padding = const EdgeInsets.all(12),
+    this.sound = SoundEffect.tap,
   });
 
   final VoidCallback onTap;
@@ -23,6 +24,9 @@ class TapCard extends ConsumerStatefulWidget {
   /// Painted over [color].
   final Gradient? gradient;
   final EdgeInsets padding;
+
+  /// Null when [onTap] makes a sound of its own.
+  final SoundEffect? sound;
 
   @override
   ConsumerState<TapCard> createState() => _TapCardState();
@@ -52,7 +56,9 @@ class _TapCardState extends ConsumerState<TapCard> {
               onHighlightChanged: (pressed) =>
                   setState(() => _pressed = pressed),
               onTap: () {
-                ref.read(audioServiceProvider).tap();
+                if (widget.sound case final sound?) {
+                  ref.read(audioServiceProvider).play(sound);
+                }
                 widget.onTap();
               },
               child: Ink(
@@ -75,12 +81,14 @@ class BigButton extends ConsumerWidget {
     required this.icon,
     required this.onPressed,
     this.color = AppColors.primary,
+    this.sound = SoundEffect.tap,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback onPressed;
   final Color color;
+  final SoundEffect sound;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => FilledButton.icon(
@@ -95,7 +103,7 @@ class BigButton extends ConsumerWidget {
       side: const BorderSide(color: Colors.white, width: 4),
     ),
     onPressed: () {
-      ref.read(audioServiceProvider).tap();
+      ref.read(audioServiceProvider).play(sound);
       onPressed();
     },
     icon: Icon(icon),
@@ -112,6 +120,7 @@ class RoundButton extends ConsumerWidget {
     required this.onPressed,
     this.color = AppColors.ink,
     this.filled = false,
+    this.sound = SoundEffect.tap,
   });
 
   final String label;
@@ -122,13 +131,18 @@ class RoundButton extends ConsumerWidget {
   final Color color;
   final bool filled;
 
+  /// Null when [onPressed] makes a sound of its own.
+  final SoundEffect? sound;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
     tooltip: label,
     onPressed: onPressed == null
         ? null
         : () {
-            ref.read(audioServiceProvider).tap();
+            if (sound case final sound?) {
+              ref.read(audioServiceProvider).play(sound);
+            }
             onPressed!();
           },
     icon: icon == null ? const SpeakerIcon() : Icon(icon),
@@ -189,6 +203,7 @@ class ScrollingPage extends StatelessWidget {
                 child: RoundButton(
                   label: backLabel!,
                   icon: Icons.arrow_back_rounded,
+                  sound: SoundEffect.back,
                   onPressed: onBack,
                 ),
               ),
@@ -238,17 +253,22 @@ class EmojiPicture extends StatelessWidget {
       width: size,
       height: size,
       child: FittedBox(
-        child: Text(
-          emoji,
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            fontSize: 100,
-            height: 1.25,
-            color: color,
-            fontWeight: sticker ? FontWeight.w800 : null,
-            shadows: sticker ? AppColors.stickerRim(color!) : null,
-          ),
-        ),
+        // Phones before Android 11 have no flower pot, so the app brings one.
+        child: emoji == '🪴'
+            ? Image.asset('assets/images/home/pot.webp', height: 110)
+            : Text(
+                emoji,
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  // Nepali shapes of letters such as झ, where the font has them.
+                  locale: const Locale('ne'),
+                  fontSize: 100,
+                  height: 1.25,
+                  color: color,
+                  fontWeight: sticker ? FontWeight.w800 : null,
+                  shadows: sticker ? AppColors.stickerRim(color!) : null,
+                ),
+              ),
       ),
     ),
   );

@@ -44,6 +44,14 @@ Activities save their stars through the existing progress store, under the ids
 `trace_<item id>`. Renaming an id would orphan its history. The same holds for
 the names of `GardenToy`, which the garden is saved under.
 
+## Tracing
+
+Letters and numbers are followed stroke by stroke (`letter_strokes.dart`, `nepali_strokes.dart`, `StrokeLetter`): the finger has to stay near the line and go the right way, and a hand shows each stroke. A character without strokes is rubbed over until stars fill it (`TraceScorer`). The Nepali stroke order still has to be checked by a teacher.
+
+## Build a Word
+
+Letters are dragged into the word under a picture (`SpellGame`, `SpellScreen`, `LetterBlock`), from Phonics and from Games. Nursery finds one missing letter; older children build the whole word, and UKG gets two letters too many. Touching a letter puts it in the next place, for small hands and screen readers. `Friend` in `core/widgets` is the moving cartoon child, also used in lessons and on Home. Its moves are short, with pauses between, and none are made when the phone asks for less motion.
+
 ## Montessori activities
 
 - `MontessoriActivity` lists every activity, its group and its steps. There is one step per class, and the saved id is `<code>_<class>`, such as `sort_color_lkg`. Never rename a code.
@@ -70,7 +78,7 @@ To add an activity: add it to `MontessoriActivity`, write its rounds in `RoundBu
 | Model | Fields | Stored in |
 | --- | --- | --- |
 | `LearningItem` | id, category, english, nepali, picture or colour or shape, minLevel | Dart constants |
-| `AppSettings` | language, soundOn, voiceOn, slowVoice, musicOn, three volumes, dailyGoal, breakMinutes | SharedPreferences |
+| `AppSettings` | language, soundOn, effectsOn, voiceOn, slowVoice, musicOn, four volumes, dailyGoal, breakMinutes | SharedPreferences |
 | `ChildProfile` | nickname, avatar, level | Hive box `profile` |
 | `LearningProgress` | stars, completions per activity, active days, history (activity and time) | Hive box `progress` |
 | `Garden` | the toys put down, and where each one stands | Hive box `garden` |
@@ -79,15 +87,11 @@ Hive holds plain maps through `toMap`/`fromMap`, so there is no generated code. 
 
 ## Sound
 
-Screens only call `AudioService`. It reads the settings and gives each sound its turn:
+Screens only call `AudioService`. It reads the settings and gives each sound its turn by its `SoundRank`; see [SOUNDS.md](SOUNDS.md). `SoundNavigatorObserver` sounds screens opening and closing. `DeviceAudioOutput` keeps the most used effects decoded in low-latency players, and shares one player between prizes and tunes. `SoundLibrary` skips a missing file and names it once in the log.
 
-1. A chime plays at once.
-2. Speech waits for the chime. A newer word replaces an older one.
-3. Music pauses for the whole word, and returns 8 seconds after the last one, or soon after leaving the screen.
+Every word is recorded (see SOUNDS.md). Only without a recording is the phone's voice used. Then `DeviceAudioOutput` picks an installed voice that works offline: one that speaks the language, then the youngest-sounding (`VoiceStyle`: child, woman, man), then the clearest. Each is raised in pitch to sound like a lively teacher. Cards and letter charts use `lessonNepali` and `lessonEnglish` ("क, बाट कलम"); games use the shorter words. Phones do not say who a voice sounds like, so known names are used. Our players do not take Android's audio focus, because one would then silence another. Tests use `FakeAudio`, which records what was heard.
 
-`DeviceAudioOutput` picks an installed voice that works offline: one that speaks the language, then the youngest-sounding (`VoiceStyle`: child, woman, man), then the clearest. Each is raised in pitch to sound like a lively teacher. Cards and letter charts use `lessonNepali` and `lessonEnglish` ("यो क हो। क, कलम।"); games use the shorter words. Phones do not say who a voice sounds like, so known names are used. Our players do not take Android's audio focus, because one would then silence another. Tests use `FakeAudio`, which records what was heard.
-
-The sounds are cartoon pops, boings and slide whistles made by `tool/make_sounds.dart`. The welcome tune plays with the loading picture, or at the first touch in a browser, which allows no sound before that.
+Recordings in `assets/audio/animals/` and `narration/` are used when present. The effects are cartoon pops, boings and slide whistles made by `tool/make_sounds.dart`. The welcome tune plays with the loading picture, or at the first touch in a browser, which allows no sound before that.
 
 "Play next" on Home uses `nextActivity`: new, from the child's class, and a different subject from the last one.
 

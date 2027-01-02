@@ -38,8 +38,10 @@ class _PlacementViewState extends ConsumerState<PlacementView> {
   /// Counts mistakes, so the same basket can wiggle twice in a row.
   int _mistakes = 0;
 
+  void _play(SoundEffect effect) => ref.read(audioServiceProvider).play(effect);
+
   void _select(int piece) {
-    ref.read(audioServiceProvider).tap();
+    _play(_selected == piece ? SoundEffect.drop : SoundEffect.lift);
     setState(() => _selected = _selected == piece ? null : piece);
   }
 
@@ -53,7 +55,7 @@ class _PlacementViewState extends ConsumerState<PlacementView> {
       widget.onMistake();
       return;
     }
-    ref.read(audioServiceProvider).tap();
+    _play(SoundEffect.drop);
     setState(() => _selected = _wrongTarget = null);
     if (_game.isDone) widget.onSolved();
   }
@@ -80,7 +82,12 @@ class _PlacementViewState extends ConsumerState<PlacementView> {
     return Draggable<int>(
       key: ValueKey('piece_$i'),
       data: i,
-      onDragStarted: () => setState(() => _selected = null),
+      onDragStarted: () {
+        _play(SoundEffect.lift);
+        setState(() => _selected = null);
+      },
+      // Let go over nothing, so it slips back to where it was.
+      onDraggableCanceled: (_, _) => _play(SoundEffect.previous),
       feedback: SizedBox.fromSize(
         size: size * 1.1,
         child: Material(type: MaterialType.transparency, child: _face(i)),

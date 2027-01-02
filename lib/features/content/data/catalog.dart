@@ -55,7 +55,7 @@ abstract final class Catalog {
     _nepali('ka', LearningLevel.lkg, const [
       ('क', 'कलम', 'Pen', '🖊️'),
       ('ख', 'खरायो', 'Rabbit', '🐇'),
-      ('ग', 'गाई', 'Cow', '🐄'),
+      ('ग', 'गमला', 'Flower pot', '🪴'),
       ('घ', 'घर', 'House', '🏠'),
       ('ङ', null, null, null),
       ('च', 'चरा', 'Bird', '🐦'),
@@ -112,6 +112,7 @@ abstract final class Catalog {
               english: englishNumberName(n),
               nepali: nepaliNumberNames[n - 1],
               visual: NumberVisual(n),
+              clip: 'number_$n',
             ),
         ],
       ),
@@ -303,7 +304,8 @@ abstract final class Catalog {
           english: english,
           nepali: nepali,
           visual: LetterVisual(letter, EmojiVisual(emoji)),
-          spokenEnglish: '$letter. $english',
+          spokenEnglish: '$letter for $english',
+          clip: 'english_${letter.toLowerCase()}',
         ),
     ],
   );
@@ -318,7 +320,7 @@ abstract final class Catalog {
     category: LearningCategory.nepaliLetters,
     minLevel: level,
     items: [
-      for (final (letter, nepali, english, emoji) in rows)
+      for (final (i, (letter, nepali, english, emoji)) in rows.indexed)
         LearningItem(
           id: 'nepali_$letter',
           english: english ?? '',
@@ -327,7 +329,9 @@ abstract final class Catalog {
             letter,
             emoji == null ? null : EmojiVisual(emoji),
           ),
-          spokenNepali: nepali == null ? letter : '$letter। $nepali',
+          spokenNepali: nepali == null ? letter : '$letter, बाट $nepali',
+          // Files cannot be named in Nepali everywhere, so they are numbered.
+          clip: 'nepali_${id}_${i + 1}',
         ),
     ],
   );
@@ -360,6 +364,9 @@ abstract final class Catalog {
       (english, nepali, EmojiVisual(emoji)),
   ]);
 
+  static String _fileName(String english) =>
+      english.toLowerCase().replaceAll(' ', '_');
+
   static LearningSet _simple(
     LearningCategory category,
     String id,
@@ -376,6 +383,12 @@ abstract final class Catalog {
           english: english,
           nepali: nepali,
           visual: visual,
+          clip: '${category.name}_${_fileName(english)}',
+          animal: switch (category) {
+            LearningCategory.animals ||
+            LearningCategory.birds => _fileName(english),
+            _ => null,
+          },
         ),
     ],
   );

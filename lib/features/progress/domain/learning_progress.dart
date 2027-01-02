@@ -30,6 +30,22 @@ class LearningProgress {
 
   bool isCompleted(String setId) => (completions[setId] ?? 0) > 0;
 
+  /// How many activities were finished on [day].
+  int doneOn(DateTime day) =>
+      history.where((record) => dayKey(record.at) == dayKey(day)).length;
+
+  /// How many days in a row had a finished activity, up to and with [day].
+  int streakOn(DateTime day) {
+    var days = 0;
+    // Calendar days, not 24-hour steps, so clock changes do not matter.
+    while (activeDays.contains(
+      dayKey(DateTime(day.year, day.month, day.day - days)),
+    )) {
+      days++;
+    }
+    return days;
+  }
+
   /// Completions with no record in [history]: made before dates were kept, or
   /// older than the newest [maxHistory].
   Map<String, int> get undated {

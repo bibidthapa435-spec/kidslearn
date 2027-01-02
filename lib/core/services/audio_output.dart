@@ -5,35 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../features/settings/domain/app_settings.dart';
+import '../l10n/strings.dart';
+import 'clip_name.dart';
+import 'sound_effect.dart';
+import 'sound_library.dart';
 import 'voice_style.dart';
 
-/// Each is a file in `assets/sounds/`.
-enum SoundEffect {
-  tap(Duration.zero),
-  correct(Duration(milliseconds: 450)),
-  wrong(Duration(milliseconds: 400)),
-  star(Duration(milliseconds: 700)),
-  badge(Duration(milliseconds: 1400)),
-  finish(Duration(milliseconds: 1200)),
-  boing(Duration(milliseconds: 600)),
-  welcome(Duration(milliseconds: 1900)),
-  // The bars of the xylophone, from the lowest.
-  note1(Duration.zero),
-  note2(Duration.zero),
-  note3(Duration.zero),
-  note4(Duration.zero),
-  note5(Duration.zero),
-  note6(Duration.zero),
-  note7(Duration.zero),
-  note8(Duration.zero);
-
-  static const notes = [note1, note2, note3, note4, note5, note6, note7, note8];
-
-  const SoundEffect(this.length);
-
-  /// How long speech waits, so the two are never heard together.
-  final Duration length;
-}
+export 'sound_effect.dart';
 
 enum VoiceMatch {
   /// The phone has a voice made for the language.
@@ -48,20 +26,33 @@ enum VoiceMatch {
 abstract interface class AudioOutput {
   Future<VoiceMatch> findVoice(AppLanguage language);
 
-  /// Completes when the words have been said, or were cut short.
+  /// Gets the most used sounds ready, so that the first touch is not late.
+  Future<void> preload();
+
+  /// Completes when the words have been said, or were cut short. A recording
+  /// named [clip] is played instead when the app has one.
   Future<void> speak(
     String text,
     AppLanguage language, {
     double volume = 1,
     bool slow = false,
+    String? clip,
   });
 
-  /// Ends speech and effects. Music has its own control.
+  /// The voice of an animal, such as `cow`. Completes like [speak].
+  Future<void> animal(String name, double volume);
+
+  /// Ends speech and animals, and leaves the effects alone.
+  Future<void> hush();
+
+  /// Ends speech and effects. Touches are left alone: they are over in a
+  /// moment, and are often what led here. Music has its own control.
   Future<void> stop();
   Future<void> play(SoundEffect effect, double volume);
 
   /// Plays the background music at [volume], or pauses it when null.
   Future<void> music(double? volume);
+  Future<void> dispose();
 }
 
 typedef _Voice = ({
@@ -72,7 +63,8 @@ typedef _Voice = ({
 });
 
 class DeviceAudioOutput implements AudioOutput {
-  DeviceAudioOutput() {
+  DeviceAudioOutput({SoundLibrary? library})
+    : _library = library ?? SoundLibrary() {
     _tts
       ..setCompletionHandler(_finishSpeech)
       ..setErrorHandler((message) {
@@ -82,11 +74,18 @@ class DeviceAudioOutput implements AudioOutput {
       });
   }
 
+  final SoundLibrary _library;
   final _tts = FlutterTts();
 
-  /// One player each, so a tap cannot cut off the chime that follows it.
-  final _players = <SoundEffect, AudioPlayer>{};
-  AudioPlayer? _musicPlayer;
+  /// The short sounds are kept ready, each in a player of its own. Null is for
+  /// a sound the app does not have.
+  final _players = <SoundEffect, Future<AudioPlayer?>>{};
+
+  /// Prizes and tunes are never heard together, so they share one player, and
+  /// only the one being heard is in memory. So do recorded words and animals.
+  Future<AudioPlayer>? _stage;
+  Future<AudioPlayer>? _narrator;
+  Future<AudioPlayer>? _musicPlayer;
   double? _musicVolume;
   int _musicRequest = 0;
 
@@ -103,10 +102,22 @@ class DeviceAudioOutput implements AudioOutput {
   /// second tap could otherwise change the voice under the first word.
   int _latest = 0;
 
+  /// The same, for effects that are still loading when they are cut off.
+  int _stops = 0;
+  SoundEffect? _lastTouch;
+
   /// Voices can take a moment to load, so a miss is checked again before it
   /// is believed.
   @override
   Future<VoiceMatch> findVoice(AppLanguage language) async {
+    final hello = clipName(
+      Strings(language).voiceSample,
+      nepali: language == AppLanguage.nepali,
+    );
+    // With the app's own recordings, the phone needs no voice at all.
+    if (await _library.find('narration/$hello', optional: true) != null) {
+      return VoiceMatch.own;
+    }
     for (var tries = 1; ; tries++) {
       final voice = await _voiceFor(language);
       if (voice != null) return voice.match;
@@ -121,9 +132,23 @@ class DeviceAudioOutput implements AudioOutput {
     AppLanguage language, {
     double volume = 1,
     bool slow = false,
+    String? clip,
   }) async {
     final request = ++_latest;
     _finishSpeech();
+    final nepali = language == AppLanguage.nepali;
+    for (final name in [
+      if (clip != null) SoundLibrary.narration(nepali ? 'ne' : 'en', clip),
+      'narration/${clipName(text, nepali: nepali)}',
+    ]) {
+      final file = await _library.find(name, optional: true);
+      if (request != _latest) return;
+      if (file != null) {
+        return _playRecording(file, volume, request, slow: slow);
+      }
+    }
+    await _narrator?.then((player) => player.stop());
+    if (request != _latest) return;
     final voice = await _voiceFor(language);
     if (voice == null || request != _latest) return;
     final rate = slow ? 0.3 : 0.37;
@@ -149,6 +174,42 @@ class DeviceAudioOutput implements AudioOutput {
       Duration(seconds: 3, milliseconds: 200 * text.length),
       onTimeout: () {},
     );
+  }
+
+  @override
+  Future<void> animal(String name, double volume) async {
+    final request = ++_latest;
+    _finishSpeech();
+    final file = await _library.find(SoundLibrary.animal(name));
+    if (file == null || request != _latest) return;
+    await _playRecording(file, volume, request);
+  }
+
+  Future<void> _playRecording(
+    String file,
+    double volume,
+    int request, {
+    bool slow = false,
+  }) async {
+    await _tts.stop();
+    final player = await (_narrator ??= _openNarrator());
+    if (request != _latest) return;
+    await player.stop();
+    await player.setSource(AssetSource(file));
+    await player.setVolume(volume);
+    if (request != _latest) return;
+    final done = _speaking = Completer<void>();
+    await player.resume();
+    if (player.playbackRate != (slow ? 0.8 : 1)) {
+      await player.setPlaybackRate(slow ? 0.8 : 1);
+    }
+    await done.future.timeout(const Duration(seconds: 12), onTimeout: () {});
+  }
+
+  Future<AudioPlayer> _openNarrator() async {
+    final player = await _newPlayer(ReleaseMode.stop);
+    player.onPlayerComplete.listen((_) => _finishSpeech());
+    return player;
   }
 
   void _finishSpeech() {
@@ -230,18 +291,85 @@ class DeviceAudioOutput implements AudioOutput {
   }
 
   @override
+  Future<void> preload() async {
+    for (final effect in SoundEffect.values) {
+      // Names every missing sound in the log at once, not one by one.
+      final file = await _library.find(effect.file);
+      // A browser opens no sound before the first touch.
+      if (file == null || kIsWeb || !_isOften(effect)) continue;
+      try {
+        await _playerFor(effect);
+      } catch (error) {
+        debugPrint('Could not prepare ${effect.file}: $error');
+      }
+    }
+  }
+
+  static bool _isOften(SoundEffect effect) =>
+      effect.folder == 'ui' ||
+      effect.folder == 'feedback' ||
+      effect == SoundEffect.question ||
+      effect == SoundEffect.select;
+
+  Future<AudioPlayer?> _playerFor(SoundEffect effect) =>
+      _players[effect] ??= _open(effect);
+
+  Future<AudioPlayer?> _open(SoundEffect effect) async {
+    try {
+      final file = await _library.find(effect.file);
+      if (file == null) return null;
+      final player = await _newPlayer(ReleaseMode.stop, quick: true);
+      await player.setSource(AssetSource(file));
+      return player;
+    } catch (_) {
+      // Tried again at the next touch.
+      _players.remove(effect)?.ignore();
+      rethrow;
+    }
+  }
+
+  @override
   Future<void> play(SoundEffect effect, double volume) async {
-    final player = _players[effect] ??= await _newPlayer(ReleaseMode.stop);
-    await player.stop();
-    await player.play(AssetSource('sounds/${effect.name}.wav'), volume: volume);
+    final stops = _stops;
+    final isTouch = effect.rank == SoundRank.touch;
+    if (isTouch) {
+      final last = _lastTouch;
+      _lastTouch = effect;
+      // A newer touch takes over from one that is still ringing.
+      if (last != null && last != effect) {
+        _players[last]?.then((player) => player?.stop()).ignore();
+      }
+    }
+    bool isWanted() => isTouch ? _lastTouch == effect : stops == _stops;
+
+    final AudioPlayer? player;
+    if (effect.rank == SoundRank.reward) {
+      final file = await _library.find(effect.file);
+      if (file == null || !isWanted()) return;
+      player = await (_stage ??= _newPlayer(ReleaseMode.stop));
+      await player.stop();
+      if (!isWanted()) return;
+      await player.setSource(AssetSource(file));
+    } else {
+      player = await _playerFor(effect);
+      // A quick player has to be stopped before it can be heard again.
+      if (isWanted()) await player?.stop();
+    }
+    if (player == null || !isWanted()) return;
+    await player.setVolume(volume);
+    if (isWanted()) await player.resume();
   }
 
   /// On Android a player normally silences every other one when it starts. Ours
-  /// play side by side, and [AudioService] decides who waits.
-  Future<AudioPlayer> _newPlayer(ReleaseMode mode) async {
-    final player = AudioPlayer();
+  /// play side by side, and [AudioService] decides who waits. [quick] ones are
+  /// kept decoded, and start without a delay.
+  Future<AudioPlayer> _newPlayer(ReleaseMode mode, {bool quick = false}) async {
+    final player = AudioPlayer()
+      // It would ask the phone for the position at every frame.
+      ..positionUpdater = null;
     await player.setReleaseMode(mode);
     if (!kIsWeb) {
+      if (quick) await player.setPlayerMode(PlayerMode.lowLatency);
       await player.setAudioContext(
         AudioContext(
           android: const AudioContextAndroid(
@@ -258,19 +386,26 @@ class DeviceAudioOutput implements AudioOutput {
     final request = ++_musicRequest;
     final wasPlaying = _musicVolume != null;
     _musicVolume = volume;
-    if (volume == null) return _musicPlayer?.pause();
+    if (volume == null) return (await _musicPlayer)?.pause();
     try {
-      final player = _musicPlayer ??= await _newPlayer(ReleaseMode.loop);
+      final file = await _library.find('music/background');
+      if (file == null) return;
+      // Kept as a future, so that two quick requests never open two players.
+      final player = await (_musicPlayer ??= _newPlayer(ReleaseMode.loop));
       if (wasPlaying) return await player.setVolume(volume);
       await player.setVolume(0);
       await (player.source == null
-          ? player.play(AssetSource('sounds/music.wav'))
+          ? player.play(AssetSource(file))
           : player.resume());
       // Asked to pause while it was still starting.
       if (_musicVolume == null) return await player.pause();
       for (var step = 1; step <= 10 && request == _musicRequest; step++) {
         await player.setVolume(volume * step / 10);
         await Future<void>.delayed(const Duration(milliseconds: 150));
+      }
+      // Turned up or down while it was fading in.
+      if (_musicVolume case final now? when request != _musicRequest) {
+        await player.setVolume(now);
       }
     } catch (_) {
       if (request == _musicRequest) _musicVolume = null;
@@ -279,14 +414,41 @@ class DeviceAudioOutput implements AudioOutput {
   }
 
   @override
-  Future<void> stop() async {
+  Future<void> hush() async {
     _latest++;
     _finishSpeech();
+    await Future.wait<void>([
+      _tts.stop(),
+      ?_narrator?.then((player) => player.stop()),
+    ]);
+  }
+
+  @override
+  Future<void> stop() async {
+    _stops++;
     // All asked at once: waiting between them would let a late stop cut off
     // the chime that comes next.
     await Future.wait<void>([
+      hush(),
+      ?_stage?.then((player) => player.stop()),
+      for (final MapEntry(key: effect, value: player) in _players.entries)
+        if (effect.rank != SoundRank.touch) player.then((p) => p?.stop()),
+    ]);
+  }
+
+  @override
+  Future<void> dispose() async {
+    _latest++;
+    _stops++;
+    _musicRequest++;
+    _lastTouch = null;
+    _finishSpeech();
+    final players = [..._players.values, ?_stage, ?_narrator, ?_musicPlayer];
+    _players.clear();
+    _stage = _narrator = _musicPlayer = null;
+    await Future.wait<void>([
       _tts.stop(),
-      for (final player in _players.values) player.stop(),
+      for (final player in players) player.then((p) => p?.dispose()),
     ]);
   }
 }

@@ -54,24 +54,27 @@ class _FreeDrawingScreenState extends ConsumerState<FreeDrawingScreen> {
             color: _colorOf(item),
             selected: _color == _colorOf(item),
             onTap: () {
-              ref.read(audioServiceProvider).tap();
+              ref.read(audioServiceProvider).play(SoundEffect.crayon);
               setState(() => _color = _colorOf(item));
             },
           ),
         RoundButton(
           label: strings.eraser,
           icon: Icons.auto_fix_normal_rounded,
+          sound: SoundEffect.eraser,
           filled: _color == null,
           onPressed: () => setState(() => _color = null),
         ),
         RoundButton(
           label: strings.undo,
           icon: Icons.undo_rounded,
+          sound: SoundEffect.undo,
           onPressed: _drawing.undo,
         ),
         RoundButton(
           label: strings.clear,
           icon: Icons.delete_outline_rounded,
+          sound: SoundEffect.clear,
           onPressed: _drawing.clear,
         ),
       ],

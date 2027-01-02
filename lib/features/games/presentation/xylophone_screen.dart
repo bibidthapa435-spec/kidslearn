@@ -97,6 +97,7 @@ class _XylophoneScreenState extends ConsumerState<XylophoneScreen> {
   Widget build(BuildContext context) {
     if (_finished) {
       return FinishedView(
+        tune: SoundEffect.victory,
         onAgain: () => setState(() {
           _finished = false;
           _step = 0;
@@ -131,6 +132,7 @@ class _XylophoneScreenState extends ConsumerState<XylophoneScreen> {
                             dimension: 68,
                             child: TapCard(
                               key: ValueKey('tune_${tune?.name}'),
+                              sound: SoundEffect.select,
                               padding: const EdgeInsets.all(8),
                               color: tune == _tune
                                   ? const Color(0xFFFFD98A)

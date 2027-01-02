@@ -37,6 +37,7 @@ class QuizScreen extends ConsumerStatefulWidget {
     required this.choices,
     required this.language,
     this.balloons = false,
+    this.tune = SoundEffect.finish,
   });
 
   final String progressId;
@@ -50,6 +51,9 @@ class QuizScreen extends ConsumerStatefulWidget {
 
   /// Shows the choices on balloons to burst.
   final bool balloons;
+
+  /// Heard when every question is answered. A game or a level has its own.
+  final SoundEffect tune;
 
   @override
   ConsumerState<QuizScreen> createState() => _QuizScreenState();
@@ -95,36 +99,54 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     _answered = false;
     _finished = false;
     _wrong.clear();
-    if (_rounds.isNotEmpty) _ask();
+    if (_rounds.isNotEmpty) _show();
+  }
+
+  /// A new question pops up, and is asked.
+  void _show() {
+    _audio.play(SoundEffect.question);
+    _ask();
   }
 
   void _ask() {
     _say();
     _idle?.cancel();
     _idle = Timer(hintAfter, () {
+      _audio.play(SoundEffect.hint);
       setState(() => _hint = true);
       _say();
     });
   }
 
+  void _askAgain() {
+    _audio.tap();
+    _ask();
+  }
+
   void _say() => _audio.speak(
     _nepali ? _round.answer.spokenNepali : _round.answer.spokenEnglish,
     widget.language,
+    clip: _round.answer.clip,
   );
 
   void _turnSoundOn() {
-    ref.read(settingsProvider.notifier).setSound(soundOn: true, voiceOn: true);
+    final settings = ref.read(settingsProvider.notifier);
+    _audio.toggled(() => settings.setSound(soundOn: true, voiceOn: true));
     _ask();
   }
 
   void _choose(LearningItem item) {
     if (_answered) return;
-    if (item != _round.answer) {
-      setState(() {
-        _wrong.add(item.id);
-        if (_wrong.length >= 2) _hint = true;
-      });
+    final right = item == _round.answer;
+    if (widget.balloons) {
+      _audio.play(right ? SoundEffect.balloon : SoundEffect.select);
+    }
+    if (!right) {
+      _wrong.add(item.id);
+      final helps = !_hint && _wrong.length >= 2;
+      setState(() => _hint = _hint || helps);
       _audio.wrong();
+      if (helps) _audio.play(SoundEffect.hint);
       _ask();
       return;
     }
@@ -133,7 +155,6 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       _answered = true;
       _hint = false;
     });
-    if (widget.balloons) _audio.tap();
     _audio.correct();
     // Saved before the pause, so leaving early cannot lose the star.
     if (_index == _rounds.length - 1) {
@@ -152,12 +173,14 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       _answered = false;
       _wrong.clear();
     });
-    _ask();
+    _show();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_finished) return FinishedView(onAgain: () => setState(_start));
+    if (_finished) {
+      return FinishedView(tune: widget.tune, onAgain: () => setState(_start));
+    }
     final strings = ref.watch(stringsProvider);
     final text = Theme.of(context).textTheme;
     final soundOn = ref.watch(settingsProvider.select((s) => s.canHearVoice));
@@ -191,7 +214,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                   textStyle: text.headlineMedium,
                   iconSize: 36,
                 ),
-                onPressed: soundOn ? _ask : _turnSoundOn,
+                onPressed: soundOn ? _askAgain : _turnSoundOn,
                 icon: const SpeakerIcon(),
                 label: Text(
                   _nepali ? _round.answer.nepali : _round.answer.english,
@@ -304,6 +327,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
           label: name,
           child: TapCard(
             key: ValueKey(item.id),
+            sound: SoundEffect.select,
             color: right ? const Color(0xFFCDEFC2) : Colors.white,
             onTap: () => _choose(item),
             child: Opacity(

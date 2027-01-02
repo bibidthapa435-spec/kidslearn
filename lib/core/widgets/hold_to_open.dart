@@ -1,9 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 
 /// Opens only after being held, so a child does not open it by tapping.
-class HoldToOpen extends StatefulWidget {
+class HoldToOpen extends ConsumerStatefulWidget {
   const HoldToOpen({
     super.key,
     required this.label,
@@ -18,10 +20,10 @@ class HoldToOpen extends StatefulWidget {
   final Duration duration;
 
   @override
-  State<HoldToOpen> createState() => _HoldToOpenState();
+  ConsumerState<HoldToOpen> createState() => _HoldToOpenState();
 }
 
-class _HoldToOpenState extends State<HoldToOpen>
+class _HoldToOpenState extends ConsumerState<HoldToOpen>
     with SingleTickerProviderStateMixin {
   // preserve: reduced motion must not shorten the time an adult has to hold.
   late final _hold = AnimationController(
@@ -34,6 +36,14 @@ class _HoldToOpenState extends State<HoldToOpen>
     if (status != AnimationStatus.completed) return;
     _hold.reset();
     widget.onOpen();
+  }
+
+  void _letGo() {
+    // Let go too soon, so it stays shut. Once open, it is no longer counting.
+    if (_hold.isAnimating) {
+      ref.read(audioServiceProvider).play(SoundEffect.locked);
+    }
+    _hold.reset();
   }
 
   @override
@@ -51,7 +61,7 @@ class _HoldToOpenState extends State<HoldToOpen>
     child: GestureDetector(
       excludeFromSemantics: true,
       onTapDown: (_) => _hold.forward(from: 0),
-      onTapUp: (_) => _hold.reset(),
+      onTapUp: (_) => _letGo(),
       onTapCancel: _hold.reset,
       child: AnimatedBuilder(
         animation: _hold,

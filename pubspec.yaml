@@ -25,5 +25,16 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/
-    - assets/sounds/
+    - assets/images/welcome.webp
+    - assets/images/logo.png
+    - assets/images/girl_talk.webp
+    - assets/images/girl_sing.webp
+    - assets/images/home/
+    - assets/audio/ui/
+    - assets/audio/learning/
+    - assets/audio/feedback/
+    - assets/audio/rewards/
+    - assets/audio/celebration/
+    - assets/audio/animals/
+    - assets/audio/narration/
+    - assets/audio/music/

@@ -6,6 +6,7 @@ import '../../../core/widgets/menu_widgets.dart';
 import '../../content/data/catalog.dart';
 import '../../content/domain/learning_item.dart';
 import '../../content/domain/learning_level.dart';
+import '../../games/presentation/game_options.dart';
 import '../../learning/presentation/category_screen.dart';
 import '../../progress/domain/activity.dart';
 import '../../settings/domain/app_settings.dart';
@@ -57,6 +58,7 @@ List<MenuOption> phonicsOptions(LearningLevel level, Strings strings) {
       AppLanguage.nepali,
       ActivityIds.listenNepali,
     ),
+    ...spellOptions(level, strings),
     if (Catalog.setsFor(LearningCategory.words, level).isNotEmpty)
       MenuOption(
         key: const ValueKey(LearningCategory.words),

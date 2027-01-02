@@ -64,10 +64,12 @@ class _GardenScreenState extends ConsumerState<GardenScreen> {
     final toy = _held;
     if (toy == null) return;
     final garden = ref.read(gardenProvider.notifier);
+    final audio = ref.read(audioServiceProvider);
     if (_heldAt.y > 1) {
-      ref.read(audioServiceProvider).tap();
+      audio.play(SoundEffect.away);
       garden.takeBack(toy);
     } else {
+      audio.play(SoundEffect.drop);
       garden.put(toy, _heldAt);
     }
     setState(() => _held = null);
@@ -110,6 +112,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen> {
                           dimension: 84,
                           child: TapCard(
                             key: ValueKey('tray_${toy.name}'),
+                            sound: null,
                             padding: const EdgeInsets.all(8),
                             onTap: () => _putDown(toy),
                             child: EmojiPicture(toy.picture),
@@ -186,10 +189,13 @@ class _GardenScreenState extends ConsumerState<GardenScreen> {
                   // Counts the whole movement, so a quick drag is not cut short.
                   dragStartBehavior: DragStartBehavior.down,
                   onTap: () => _dance(toy),
-                  onPanStart: (_) => setState(() {
-                    _held = toy;
-                    _heldAt = spot;
-                  }),
+                  onPanStart: (_) {
+                    ref.read(audioServiceProvider).play(SoundEffect.lift);
+                    setState(() {
+                      _held = toy;
+                      _heldAt = spot;
+                    });
+                  },
                   onPanUpdate: (move) => setState(
                     () => _heldAt = (
                       x: _heldAt.x + move.delta.dx / size.width,
@@ -207,7 +213,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen> {
   }
 }
 
-/// The next toy, as a shadow, with the stars still needed.
+/// The next toy, as a shadow, with the stars still needed. It is locked.
 class _Coming extends ConsumerWidget {
   const _Coming(this.toy, {required this.starsLeft});
 
@@ -218,36 +224,39 @@ class _Coming extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
     label: '$starsLeft ${ref.watch(stringsProvider).stars}',
     excludeSemantics: true,
-    child: Container(
-      width: 84,
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(26),
-      ),
-      child: Column(
-        children: [
-          Expanded(
-            child: ColorFiltered(
-              colorFilter: const ColorFilter.mode(
-                Color(0xFF9DB4C6),
-                BlendMode.srcIn,
-              ),
-              child: EmojiPicture(toy.picture),
-            ),
-          ),
-          SizedBox(
-            height: 24,
-            child: FittedBox(
-              child: Row(
-                children: [
-                  const Icon(Icons.star_rounded, color: AppColors.star),
-                  Text('$starsLeft'),
-                ],
+    child: GestureDetector(
+      onTap: () => ref.read(audioServiceProvider).play(SoundEffect.locked),
+      child: Container(
+        width: 84,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(26),
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.mode(
+                  Color(0xFF9DB4C6),
+                  BlendMode.srcIn,
+                ),
+                child: EmojiPicture(toy.picture),
               ),
             ),
-          ),
-        ],
+            SizedBox(
+              height: 24,
+              child: FittedBox(
+                child: Row(
+                  children: [
+                    const Icon(Icons.star_rounded, color: AppColors.star),
+                    Text('$starsLeft'),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );

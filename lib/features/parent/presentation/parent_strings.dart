@@ -60,13 +60,19 @@ class ParentStrings {
   String get languageLabel => _pick('भाषा', 'Language');
   String get sound => _pick('आवाज', 'Sound');
   String get soundHint =>
-      _pick('बोली, घण्टी र सङ्गीत', 'Voice, sound effects and music');
+      _pick('बोली, ध्वनि प्रभाव र सङ्गीत', 'Voice, sound effects and music');
+  String get masterVolume => _pick('मुख्य आवाज', 'Main volume');
+  String get effects => _pick('ध्वनि प्रभाव', 'Sound effects');
+  String get effectsHint => _pick(
+    'बटन, सही उत्तर र ताराका आवाज',
+    'Sounds for buttons, answers and stars',
+  );
   String get voice => _pick('बोली', 'Voice');
   String get voiceHint =>
       _pick('अक्षर र शब्द पढेर सुनाउँछ', 'Reads letters and words aloud');
   String get voiceVolume => _pick('बोलीको आवाज', 'Voice volume');
   String get slowVoice => _pick('बिस्तारै बोल्ने', 'Speak slowly');
-  String get effectsVolume => _pick('घण्टी र तालीको आवाज', 'Effects volume');
+  String get effectsVolume => _pick('ध्वनि प्रभावको आवाज', 'Effects volume');
   String get music => _pick('पृष्ठभूमि सङ्गीत', 'Background music');
   String get musicHint =>
       _pick('बोल्दा आफैँ रोकिन्छ', 'Pauses while the voice speaks');
@@ -77,9 +83,7 @@ class ParentStrings {
       language == AppLanguage.nepali ? 'नेपाली' : 'English';
 
   /// Spoken, so it is in the language being tested.
-  String voiceSample(AppLanguage language) => language == AppLanguage.nepali
-      ? 'नमस्ते! स्याउ, केरा, आँप।'
-      : 'Hello! Apple, banana, mango.';
+  String voiceSample(AppLanguage language) => Strings(language).voiceSample;
 
   String voiceStatus(VoiceMatch match, AppLanguage language) => switch (match) {
     VoiceMatch.own => _pick('यो फोनमा तयार छ', 'Ready on this phone'),

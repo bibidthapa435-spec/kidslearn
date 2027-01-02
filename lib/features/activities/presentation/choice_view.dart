@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/services/sound_effect.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/motion.dart';
 import '../../settings/domain/app_settings.dart';
@@ -76,6 +77,7 @@ class _ChoiceViewState extends State<ChoiceView> {
                 label: face.label.of(widget.language),
                 child: TapCard(
                   key: ValueKey('choice_$index'),
+                  sound: SoundEffect.select,
                   color: _solved && index == round.answer
                       ? const Color(0xFFCDEFC2)
                       : Colors.white,

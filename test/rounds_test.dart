@@ -125,6 +125,8 @@ void main() {
     expect(app.audio.effects.last, SoundEffect.wrong);
     await _solve(tester);
     expect(find.text('Great job!'), findsOneWidget);
+    // The bubble of the touch comes first.
+    await tester.pump(SoundEffect.select.length);
     expect(app.audio.effects.last, SoundEffect.correct);
     // The chime comes first.
     await tester.pump(const Duration(milliseconds: 500));

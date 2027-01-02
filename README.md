@@ -30,5 +30,7 @@ Add `-d chrome` to `flutter run` for a quick look without a phone.
 
 ## Sounds, music and icon
 
-`dart run tool/make_sounds.dart` regenerates `assets/sounds/`.
+`dart run tool/make_sounds.dart` regenerates the effects in
+`assets/audio/`. [docs/SOUNDS.md](docs/SOUNDS.md) says what plays when, and
+lists the recordings still missing.
 `python tool/make_icon.py` redraws the app icon (needs Pillow).

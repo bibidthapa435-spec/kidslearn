@@ -45,7 +45,7 @@ class ItemVisualView extends StatelessWidget {
           color,
         ),
         // Above ten, counting single objects stops helping.
-        extra: value <= 10 ? _Counters(value) : null,
+        extra: value <= 10 ? ObjectCounters(value) : null,
       ),
     },
   );
@@ -99,8 +99,8 @@ class _Symbol extends StatelessWidget {
 }
 
 /// Apples in rows of five, so the amount can be counted by touch.
-class _Counters extends StatelessWidget {
-  const _Counters(this.count);
+class ObjectCounters extends StatelessWidget {
+  const ObjectCounters(this.count, {super.key});
 
   final int count;
 

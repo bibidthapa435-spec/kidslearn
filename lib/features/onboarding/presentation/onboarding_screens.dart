@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/strings.dart';
 import '../../../core/l10n/strings_provider.dart';
+import '../../../core/services/sound_effect.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../content/domain/learning_level.dart';
@@ -18,7 +20,8 @@ class WelcomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = ref.watch(stringsProvider);
+    // The language is chosen on the next screen, so this one is in English.
+    const strings = Strings(AppLanguage.english);
     return ScrollingPage(
       children: [
         ExcludeSemantics(
@@ -54,6 +57,7 @@ class WelcomeScreen extends ConsumerWidget {
         BigButton(
           label: strings.start,
           icon: Icons.play_arrow_rounded,
+          sound: SoundEffect.play,
           onPressed: () => _open(context, const LanguageScreen()),
         ),
       ],
@@ -68,6 +72,7 @@ class LanguageScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(stringsProvider);
     Widget card(AppLanguage language, String symbol, String name) => TapCard(
+      sound: SoundEffect.select,
       onTap: () {
         ref.read(settingsProvider.notifier).setLanguage(language);
         _open(context, const ProfileScreen());
@@ -148,6 +153,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 label: avatar,
                 child: TapCard(
                   key: ValueKey(avatar),
+                  sound: SoundEffect.select,
                   color: avatar == _avatar
                       ? const Color(0xFFFFD98A)
                       : Colors.white,
@@ -174,6 +180,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         BigButton(
           label: strings.next,
           icon: Icons.arrow_forward_rounded,
+          sound: SoundEffect.next,
           onPressed: () => _open(
             context,
             LevelScreen(nickname: _nickname.text.trim(), avatar: _avatar),
@@ -215,6 +222,8 @@ class LevelScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 16),
             child: TapCard(
               key: ValueKey(level),
+              // A class opens, with everything in it.
+              sound: SoundEffect.unlock,
               onTap: () {
                 // Saving the profile turns the first route into Home.
                 ref

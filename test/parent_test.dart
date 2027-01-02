@@ -51,7 +51,7 @@ Future<Harness> _start(
 }
 
 Future<void> _openGate(WidgetTester tester) =>
-    tapOn(tester, find.byIcon(Icons.supervisor_account_rounded));
+    tapOn(tester, find.byKey(const ValueKey('nav_parents')));
 
 /// Reads the sum on screen and returns its answer.
 int _answer(WidgetTester tester) {
